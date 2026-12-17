@@ -81,16 +81,22 @@
 <circle cx="170" cy="32" r="0.7" fill="#ffffff" opacity="0.79"/>
 <circle cx="649.5" cy="136.9" r="8.1" fill="#f6d365" filter="url(#glow)"/>
 <ellipse cx="649.5" cy="136.9" rx="16.9" ry="4.4" fill="none" stroke="#f6d365" stroke-width="1.2" opacity="0.7" transform="rotate(-18 649.5 136.9)"/>
-<circle cx="598.0" cy="112.8" r="7.3" fill="#84fab0" filter="url(#glow)"/>
-<circle cx="527.1" cy="95.4" r="8.6" fill="#ff9a9e" filter="url(#glow)"/>
-<ellipse cx="527.1" cy="95.4" rx="18.0" ry="4.7" fill="none" stroke="#ff9a9e" stroke-width="1.2" opacity="0.7" transform="rotate(-18 527.1 95.4)"/>
-<circle cx="443.8" cy="86.2" r="7.5" fill="#84fab0" filter="url(#glow)"/>
-<circle cx="356.2" cy="86.2" r="5.7" fill="#f6d365" filter="url(#glow)"/>
-<ellipse cx="356.2" cy="86.2" rx="12.0" ry="3.2" fill="none" stroke="#f6d365" stroke-width="1.2" opacity="0.7" transform="rotate(-18 356.2 86.2)"/>
-<circle cx="272.9" cy="95.4" r="9.5" fill="#f6d365" filter="url(#glow)"/>
-<circle cx="202.0" cy="112.8" r="8.9" fill="#84fab0" filter="url(#glow)"/>
-<ellipse cx="202.0" cy="112.8" rx="18.7" ry="4.9" fill="none" stroke="#84fab0" stroke-width="1.2" opacity="0.7" transform="rotate(-18 202.0 112.8)"/>
-<circle cx="150.5" cy="136.9" r="5.9" fill="#ff9a9e" filter="url(#glow)"/>
+<circle cx="619.3" cy="120.9" r="7.3" fill="#84fab0" filter="url(#glow)"/>
+<circle cx="580.3" cy="107.3" r="8.6" fill="#ff9a9e" filter="url(#glow)"/>
+<ellipse cx="580.3" cy="107.3" rx="18.0" ry="4.7" fill="none" stroke="#ff9a9e" stroke-width="1.2" opacity="0.7" transform="rotate(-18 580.3 107.3)"/>
+<circle cx="534.2" cy="96.6" r="7.5" fill="#84fab0" filter="url(#glow)"/>
+<circle cx="482.7" cy="89.2" r="5.7" fill="#f6d365" filter="url(#glow)"/>
+<ellipse cx="482.7" cy="89.2" rx="12.0" ry="3.2" fill="none" stroke="#f6d365" stroke-width="1.2" opacity="0.7" transform="rotate(-18 482.7 89.2)"/>
+<circle cx="427.9" cy="85.5" r="9.5" fill="#f6d365" filter="url(#glow)"/>
+<circle cx="372.1" cy="85.5" r="8.9" fill="#84fab0" filter="url(#glow)"/>
+<ellipse cx="372.1" cy="85.5" rx="18.7" ry="4.9" fill="none" stroke="#84fab0" stroke-width="1.2" opacity="0.7" transform="rotate(-18 372.1 85.5)"/>
+<circle cx="317.3" cy="89.2" r="5.9" fill="#ff9a9e" filter="url(#glow)"/>
+<circle cx="265.8" cy="96.6" r="5.3" fill="#84fab0" filter="url(#glow)"/>
+<ellipse cx="265.8" cy="96.6" rx="11.0" ry="2.9" fill="none" stroke="#84fab0" stroke-width="1.2" opacity="0.7" transform="rotate(-18 265.8 96.6)"/>
+<circle cx="219.7" cy="107.3" r="9.6" fill="#f6d365" filter="url(#glow)"/>
+<circle cx="180.7" cy="120.9" r="7.3" fill="#ff9a9e" filter="url(#glow)"/>
+<ellipse cx="180.7" cy="120.9" rx="15.3" ry="4.0" fill="none" stroke="#ff9a9e" stroke-width="1.2" opacity="0.7" transform="rotate(-18 180.7 120.9)"/>
+<circle cx="150.5" cy="136.9" r="8.3" fill="#a1c4fd" filter="url(#glow)"/>
 <polygon points="170,290 400,405 400,455 215,345" fill="url(#leftRock)"/>
 <polygon points="630,290 400,405 400,455 585,345" fill="url(#rightRock)"/>
 <polygon points="400,175 630,290 400,405 170,290" fill="url(#topGrass)" stroke="#72a863" stroke-width="1.5"/>
