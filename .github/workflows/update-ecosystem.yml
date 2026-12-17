@@ -20,7 +20,7 @@ jobs:
 
       - name: Generate 3D Ecosystem SVG
         env:
-          LEETCODE_USERNAME: SHRIJA-S-S
+          LEETCODE_USERNAME: SHRIJA_S_S
         run: python generate_ecosystem.py
 
       - name: Commit updated SVG
