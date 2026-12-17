@@ -4,7 +4,7 @@ import random
 import math
 import os
 
-USERNAME = os.getenv("LEETCODE_USERNAME", "YOUR_LEETCODE_USERNAME")
+USERNAME = os.getenv("LEETCODE_USERNAME", "SHRIJA-S-S")
 
 def fetch_leetcode_stats(username):
     url = "https://leetcode.com/graphql"
