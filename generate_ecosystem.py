@@ -1,7 +1,6 @@
 import urllib.request
 import json
 import random
-import math
 import os
 
 USERNAME = os.getenv("LEETCODE_USERNAME", "SHRIJA_S_S")
@@ -17,7 +16,6 @@ def fetch_leetcode_stats(username):
             count
           }
         }
-        submissionCalendar
       }
     }
     """
@@ -35,17 +33,15 @@ def fetch_leetcode_stats(username):
             data = json.loads(res.read().decode("utf-8"))
             stats = data["data"]["matchedUser"]["submitStats"]["acSubmissionNum"]
             counts = {item["difficulty"]: item["count"] for item in stats}
-            cal = json.loads(data["data"]["matchedUser"]["submissionCalendar"] or "{}")
-            active_days = len(cal)
-            return counts.get("Easy", 79), counts.get("Medium", 18), counts.get("Hard", 4), min(active_days, 12)
+            return counts.get("Easy", 79), counts.get("Medium", 18), counts.get("Hard", 4)
     except Exception as e:
         print(f"Fetch failed ({e}), using fallback stats.")
-        return 79, 18, 4, 8
+        return 79, 18, 4
 
-def generate_svg(easy, medium, hard, planets):
+def generate_svg(easy, medium, hard):
     rng = random.Random(42)  # Deterministic layout so plants don't jump randomly
-    w, h = 800, 500
-    cx, cy = 400, 290
+    w, h = 800, 420
+    cx, cy = 400, 200
 
     points = []
     for _ in range(easy + medium + hard):
@@ -101,17 +97,6 @@ def generate_svg(easy, medium, hard, planets):
         sx, sy, sr = rng.randint(20, w - 20), rng.randint(20, h - 20), rng.uniform(0.6, 1.8)
         svg.append(f'<circle cx="{sx}" cy="{sy}" r="{sr:.1f}" fill="#ffffff" opacity="{rng.uniform(0.2, 0.8):.2f}"/>')
 
-    # Orbiting Planets (Active Days)
-    for i in range(planets):
-        angle = math.pi * (0.15 + 0.7 * (i / max(1, planets - 1)))
-        px = cx + math.cos(angle) * 280
-        py = cy - 110 - math.sin(angle) * 95
-        pr = rng.uniform(5, 10)
-        color = rng.choice(["#f6d365", "#84fab0", "#a1c4fd", "#ff9a9e"])
-        svg.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{pr:.1f}" fill="{color}" filter="url(#glow)"/>')
-        if i % 2 == 0:
-            svg.append(f'<ellipse cx="{px:.1f}" cy="{py:.1f}" rx="{pr * 2.1:.1f}" ry="{pr * 0.55:.1f}" fill="none" stroke="{color}" stroke-width="1.2" opacity="0.7" transform="rotate(-18 {px:.1f} {py:.1f})"/>')
-
     # 3D Isometric Floating Island Base
     top_pts = f"{cx},{cy-115} {cx+230},{cy} {cx},{cy+115} {cx-230},{cy}"
     left_pts = f"{cx-230},{cy} {cx},{cy+115} {cx},{cy+165} {cx-185},{cy+55}"
@@ -148,9 +133,9 @@ def generate_svg(easy, medium, hard, planets):
     # Legend Footer
     total = easy + medium + hard
     svg.append(
-        f'<text x="400" y="478" text-anchor="middle" fill="#8b949e" '
+        f'<text x="400" y="395" text-anchor="middle" fill="#8b949e" '
         f'font-family="Segoe UI, Ubuntu, sans-serif" font-size="13" letter-spacing="0.5">'
-        f'🌿 Easy: {easy}   🌳 Medium: {medium}   🌸 Hard: {hard}   🪐 Total Solved: {total}'
+        f'🌿 Easy: {easy}   🌳 Medium: {medium}   🌸 Hard: {hard}   Total Solved: {total}'
         f'</text></svg>'
     )
 
@@ -158,5 +143,5 @@ def generate_svg(easy, medium, hard, planets):
         f.write("\n".join(svg))
 
 if __name__ == "__main__":
-    e, m, h, p = fetch_leetcode_stats(USERNAME)
-    generate_svg(e, m, h, p)
+    e, m, h = fetch_leetcode_stats(USERNAME)
+    generate_svg(e, m, h)
