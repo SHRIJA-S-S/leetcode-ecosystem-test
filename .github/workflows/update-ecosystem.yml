@@ -1,59 +1,82 @@
 
-name: Update and Deploy 3D Ecosystem
+import json
+import os
+import urllib.request
+from datetime import datetime, timezone
 
-on:
-  schedule:
-    - cron: "0 0 * * *"
+USERNAME = os.getenv("LEETCODE_USERNAME", "SHRIJA_S_S")
 
-  workflow_dispatch:
+QUERY = """
+query userStats($username: String!) {
+    matchedUser(username: $username) {
+        submitStats {
+            acSubmissionNum {
+                difficulty
+                count
+            }
+        }
+    }
+}
+"""
 
-  push:
-    branches:
-      - main
-    paths:
-      - "generate_ecosystem.py"
-      - "site/**"
-      - ".github/workflows/update-ecosystem.yml"
+def fetch_stats():
+    payload = json.dumps({
+        "query": QUERY,
+        "variables": {"username": USERNAME}
+    }).encode("utf-8")
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+    request = urllib.request.Request(
+        "https://leetcode.com/graphql",
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "Mozilla/5.0"
+        }
+    )
 
-concurrency:
-  group: github-pages
-  cancel-in-progress: true
+    with urllib.request.urlopen(request, timeout=30) as response:
+        result = json.loads(response.read().decode("utf-8"))
 
-jobs:
-  build-and-deploy:
-    runs-on: ubuntu-latest
+    if result.get("errors"):
+        raise RuntimeError(f"LeetCode API error: {result['errors']}")
 
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    user = result.get("data", {}).get("matchedUser")
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    if not user:
+        raise RuntimeError(
+            f"LeetCode username not found: {USERNAME}"
+        )
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+    submissions = user["submitStats"]["acSubmissionNum"]
 
-      - name: Fetch LeetCode statistics
-        env:
-          LEETCODE_USERNAME: SHRIJA_S_S
-        run: python generate_ecosystem.py
+    counts = {
+        item["difficulty"]: int(item["count"])
+        for item in submissions
+    }
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+    easy = counts.get("Easy", 0)
+    medium = counts.get("Medium", 0)
+    hard = counts.get("Hard", 0)
 
-      - name: Upload website
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
+    stats = {
+        "username": USERNAME,
+        "easy": easy,
+        "medium": medium,
+        "hard": hard,
+        "total": easy + medium + hard,
+        "updated_at": datetime.now(
+            timezone.utc
+        ).isoformat()
+    }
 
-      - name: Deploy 3D ecosystem
-        id: deployment
-        uses: actions/deploy-pages@v4
+    os.makedirs("site", exist_ok=True)
+
+    with open("site/stats.json", "w", encoding="utf-8") as file:
+        json.dump(stats, file, indent=4)
+
+    print("LeetCode statistics updated:")
+    print(json.dumps(stats, indent=4))
+
+
+if __name__ == "__main__":
+    fetch_stats()
