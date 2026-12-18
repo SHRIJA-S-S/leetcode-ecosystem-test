@@ -1,918 +1,253 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LeetCode Botanical Island</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeetCode Ecosystem — Botanical Garden</title>
 <script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
-  }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
 </script>
-
 <style>
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    overflow: hidden;
-    background: #080e14;
-    color: #edf4ec;
-    font-family: Inter, Arial, sans-serif;
-}
-
-#scene {
-    position: fixed;
-    inset: 0;
-}
-
-canvas { display: block; }
-
-.panel {
-    position: fixed;
-    z-index: 5;
-    top: 24px;
-    left: 24px;
-    width: 290px;
-    padding: 22px;
-    border: 1px solid #344a39;
-    border-radius: 15px;
-    background: rgba(10, 20, 18, .9);
-    backdrop-filter: blur(14px);
-}
-
-.eyebrow {
-    color: #a0cb8c;
-    font-size: 10px;
-    letter-spacing: 2px;
-}
-
-h1 { font-size: 21px; margin: 12px 0 5px; }
-
-.subtitle { color: #a3b3a4; font-size: 12px; }
-
-.total {
-    font-size: 38px;
-    font-weight: 750;
-    margin: 24px 0 16px;
-}
-
-.total small {
-    display: block;
-    font-size: 10px;
-    color: #a3b3a4;
-    font-weight: 400;
-    letter-spacing: 1px;
-    margin-top: 5px;
-}
-
-.stat {
-    display: flex;
-    justify-content: space-between;
-    padding: 12px 0;
-    border-top: 1px solid #29372c;
-    font-size: 13px;
-}
-
-.stat-label { display: flex; align-items: center; }
-
-.dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    margin-right: 10px;
-}
-
-.easy { background: #8dc77c; }
-.medium { background: #e5b96e; }
-.hard { background: #e68bb0; }
-
-#status {
-    margin-top: 14px;
-    font-size: 10px;
-    color: #a0cb8c;
-}
-
-.hint {
-    position: fixed;
-    bottom: 22px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(10,20,18,.9);
-    border: 1px solid #344a39;
-    border-radius: 30px;
-    padding: 11px 20px;
-    font-size: 10px;
-    color: #c2d0c1;
-    white-space: nowrap;
-}
-
-@media(max-width:600px) {
-    .panel {
-        top: 10px;
-        left: 10px;
-        width: 220px;
-        padding: 14px;
-    }
-    h1 { font-size: 17px; }
-    .total { font-size: 29px; }
-    .hint { font-size: 8px; }
-}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080e14;color:#edf4ec;font-family:Inter,Arial,sans-serif}
+#scene{position:fixed;inset:0}canvas{display:block}
+.panel{position:fixed;z-index:3;top:22px;left:22px;width:278px;padding:20px;border:1px solid #344a39;border-radius:16px;background:rgba(10,20,18,.88);backdrop-filter:blur(14px)}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#a0cb8c}h1{font-size:21px;margin:11px 0 5px}.subtitle{font-size:12px;color:#a3b3a4}
+.total{font-size:38px;font-weight:750;margin:22px 0 13px}.total small{display:block;font-size:10px;color:#a3b3a4;font-weight:400;letter-spacing:1px;margin-top:5px}
+.stat{display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid #29372c;font-size:13px}.stat-label{display:flex;align-items:center}.dot{width:9px;height:9px;border-radius:50%;margin-right:10px}.easy{background:#8dc77c}.medium{background:#e5b96e}.hard{background:#e68bb0}
+#status{margin-top:13px;font-size:10px;color:#a0cb8c}
+.hint{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 17px;border:1px solid #344a39;border-radius:30px;background:rgba(10,20,18,.85);font-size:10px;color:#c2d0c1;white-space:nowrap}
+@media(max-width:600px){.panel{top:10px;left:10px;width:210px;padding:13px}h1{font-size:17px}.total{font-size:29px}.hint{font-size:8px}}
 </style>
 </head>
-
 <body>
-
 <div id="scene"></div>
-
-<div class="panel">
-    <div class="eyebrow">PERSONAL CODING UNIVERSE</div>
-    <h1>LeetCode Ecosystem</h1>
-    <div class="subtitle">A garden grown through problem solving.</div>
-
-    <div class="total">
-        <span id="total">---</span>
-        <small>PROBLEMS SOLVED</small>
-    </div>
-
-    <div class="stat">
-        <span class="stat-label"><i class="dot easy"></i>Easy</span>
-        <strong id="easy">--</strong>
-    </div>
-
-    <div class="stat">
-        <span class="stat-label"><i class="dot medium"></i>Medium</span>
-        <strong id="medium">--</strong>
-    </div>
-
-    <div class="stat">
-        <span class="stat-label"><i class="dot hard"></i>Hard</span>
-        <strong id="hard">--</strong>
-    </div>
-
-    <div id="status">Loading garden...</div>
-</div>
-
-<div class="hint">
-    DRAG TO ROTATE · SCROLL TO ZOOM · RIGHT CLICK TO PAN
-</div>
-
+<section class="panel">
+ <div class="eyebrow">PERSONAL CODING UNIVERSE</div>
+ <h1>LeetCode Ecosystem</h1><div class="subtitle">A garden grown through problem solving.</div>
+ <div class="total"><span id="total">---</span><small>PROBLEMS SOLVED</small></div>
+ <div class="stat"><span class="stat-label"><i class="dot easy"></i>Easy</span><strong id="easy">--</strong></div>
+ <div class="stat"><span class="stat-label"><i class="dot medium"></i>Medium</span><strong id="medium">--</strong></div>
+ <div class="stat"><span class="stat-label"><i class="dot hard"></i>Hard</span><strong id="hard">--</strong></div>
+ <div id="status">Growing your garden…</div>
+</section>
+<div class="hint">AUTOMATIC 360° ROTATION · SCROLL TO ZOOM</div>
 <script type="module">
-
 import * as THREE from "three";
-import { OrbitControls } from
-"three/addons/controls/OrbitControls.js";
-
-// ================================================
-// SCENE
-// ================================================
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#080e14");
-scene.fog = new THREE.Fog("#080e14", 22, 45);
+scene.fog = new THREE.Fog("#080e14", 19, 34);
 
-const camera = new THREE.PerspectiveCamera(
-    42,
-    innerWidth / innerHeight,
-    .1,
-    100
-);
+const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, .1, 100);
+camera.position.set(10, 8.2, 11.5);
+camera.lookAt(0, .15, 0);
 
-camera.position.set(10, 9, 12);
-
-const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    powerPreference: "high-performance"
-});
-
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false, powerPreference:"high-performance"});
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
+renderer.toneMappingExposure = 1.12;
+document.querySelector("#scene").appendChild(renderer.domElement);
 
-document.getElementById("scene").appendChild(
-    renderer.domElement
-);
-
-// ================================================
-// CONTROLS
-// ================================================
-
-const controls = new OrbitControls(
-    camera,
-    renderer.domElement
-);
-
-controls.target.set(0, -.05, 0);
-controls.enableDamping = true;
-controls.dampingFactor = .06;
-controls.minDistance = 7;
-controls.maxDistance = 19;
-controls.maxPolarAngle = Math.PI * .48;
-controls.autoRotate = true;
-controls.autoRotateSpeed = .35;
-
-// ================================================
-// LIGHTS
-// ================================================
-
-scene.add(new THREE.HemisphereLight(
-    0xdceeff, 0x35452d, 2.1
-));
-
-const sun = new THREE.DirectionalLight(
-    0xffe6c7, 3.3
-);
-
-sun.position.set(-8, 13, 8);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -9;
-sun.shadow.camera.right = 9;
-sun.shadow.camera.top = 9;
-sun.shadow.camera.bottom = -9;
-
+scene.add(new THREE.HemisphereLight(0xe7f3ff,0x34442e,2.0));
+const sun = new THREE.DirectionalLight(0xffe7c9,3.0);
+sun.position.set(-7,12,8); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-9;sun.shadow.camera.right=9;sun.shadow.camera.top=9;sun.shadow.camera.bottom=-9;
 scene.add(sun);
-
-const fill = new THREE.DirectionalLight(
-    0x9dc9df, 1.2
-);
-
-fill.position.set(8, 7, -8);
-scene.add(fill);
-
-// ================================================
-// ISLAND
-// ================================================
-
-const island = new THREE.Group();
-scene.add(island);
-
-const soil = new THREE.MeshStandardMaterial({
-    color: "#493725",
-    roughness: 1
-});
-
-const grass = new THREE.MeshStandardMaterial({
-    color: "#527d43",
-    roughness: 1
-});
-
-const greens = [
-    "#315d35",
-    "#477b42",
-    "#62914e",
-    "#79a45e",
-    "#91ad6b"
-].map(color => new THREE.MeshStandardMaterial({
-    color,
-    roughness: .9
-}));
-
-const flowers = [
-    "#e89bb8",
-    "#d77da1",
-    "#b58bc9",
-    "#f2c8d8",
-    "#eee0f1",
-    "#f4a69f"
-].map(color => new THREE.MeshStandardMaterial({
-    color,
-    roughness: .8
-}));
-
-const brown = new THREE.MeshStandardMaterial({
-    color: "#68472f",
-    roughness: 1
-});
-
-const rockMaterial = new THREE.MeshStandardMaterial({
-    color: "#888578",
-    roughness: 1
-});
-
-// ================================================
-// IMPORTANT: FLAT ISLAND FOUNDATION
-// ================================================
-
-// A cylinder gives us a genuinely flat top.
-// No sphere and no dome.
-
-const foundation = new THREE.Mesh(
-    new THREE.CylinderGeometry(
-        5,
-        4.35,
-        1.25,
-        128,
-        1,
-        false
-    ),
-    soil
-);
-
-foundation.position.y = -.57;
-foundation.castShadow = true;
-foundation.receiveShadow = true;
-
-island.add(foundation);
-
-// Flat grassy surface sits exactly on top.
-
-const groundY = .065;
-
-const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(4.96, 128),
-    grass
-);
-
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = groundY;
-ground.receiveShadow = true;
-
-island.add(ground);
-
-// Natural rim around the platform.
-
-const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(4.96, .055, 10, 128),
-    new THREE.MeshStandardMaterial({
-        color: "#557c45",
-        roughness: .8
-    })
-);
-
-rim.rotation.x = Math.PI / 2;
-rim.position.y = groundY;
-island.add(rim);
-
-// ================================================
-// POSITION GENERATOR
-// ================================================
-
-function randomPosition() {
-
-    for (let i = 0; i < 200; i++) {
-
-        const angle = Math.random() * Math.PI * 2;
-        const radius = Math.sqrt(Math.random()) * 4.35;
-
-        const x = Math.cos(angle) * radius;
-        const z = Math.sin(angle) * radius;
-
-        // Keep the winding path clear.
-
-        const pathX = -.45 + .55 * Math.sin(z * .8);
-
-        if (Math.abs(x - pathX) < .48) continue;
-
-        return { x, z };
-    }
-
-    return { x: 3, z: 2 };
-}
-
-// ================================================
-// FLOWERS
-// ================================================
-
-function addFlower(x, z, scale = 1) {
-
-    const group = new THREE.Group();
-    group.position.set(x, groundY, z);
-    group.scale.setScalar(scale);
-
-    const stem = new THREE.Mesh(
-        new THREE.CylinderGeometry(.012, .018, .22, 6),
-        greens[0]
-    );
-
-    stem.position.y = .11;
-    group.add(stem);
-
-    const petalMaterial = flowers[
-        Math.floor(Math.random() * flowers.length)
-    ];
-
-    for (let i = 0; i < 5; i++) {
-
-        const angle = i * Math.PI * 2 / 5;
-
-        const petal = new THREE.Mesh(
-            new THREE.SphereGeometry(.065, 12, 10),
-            petalMaterial
-        );
-
-        petal.scale.set(1, .55, .8);
-        petal.position.set(
-            Math.cos(angle) * .07,
-            .25,
-            Math.sin(angle) * .07
-        );
-
-        group.add(petal);
-    }
-
-    const center = new THREE.Mesh(
-        new THREE.SphereGeometry(.035, 10, 10),
-        new THREE.MeshStandardMaterial({
-            color: "#f4d16c"
-        })
-    );
-
-    center.position.y = .25;
-    group.add(center);
-
-    island.add(group);
-}
-
-// ================================================
-// EASY: FERN
-// ================================================
-
-function addFern(x, z) {
-
-    const group = new THREE.Group();
-    group.position.set(x, groundY, z);
-
-    for (let i = 0; i < 10; i++) {
-
-        const angle = i * Math.PI * 2 / 10;
-
-        const leaf = new THREE.Mesh(
-            new THREE.SphereGeometry(1, 12, 10),
-            greens[i % greens.length]
-        );
-
-        leaf.scale.set(.13, .055, .42);
-
-        leaf.position.set(
-            Math.cos(angle) * .2,
-            .12,
-            Math.sin(angle) * .2
-        );
-
-        leaf.rotation.y = -angle;
-        leaf.rotation.z = Math.cos(angle) * .3;
-
-        group.add(leaf);
-    }
-
-    for (let i = 0; i < 3; i++) {
-
-        const leaf = new THREE.Mesh(
-            new THREE.ConeGeometry(.07, .42, 7),
-            greens[i + 1]
-        );
-
-        leaf.position.set((i - 1) * .08, .22, 0);
-        group.add(leaf);
-    }
-
-    island.add(group);
-
-    addFlower(x + .18, z + .13, .65);
-}
-
-// ================================================
-// EASY: ROSETTE
-// ================================================
-
-function addRosette(x, z) {
-
-    const group = new THREE.Group();
-    group.position.set(x, groundY, z);
-
-    for (let i = 0; i < 12; i++) {
-
-        const angle = i * Math.PI * 2 / 12;
-
-        const leaf = new THREE.Mesh(
-            new THREE.SphereGeometry(1, 12, 10),
-            greens[i % greens.length]
-        );
-
-        leaf.scale.set(.14, .07, .4);
-
-        leaf.position.set(
-            Math.cos(angle) * .18,
-            .1,
-            Math.sin(angle) * .18
-        );
-
-        leaf.rotation.y = -angle;
-        group.add(leaf);
-    }
-
-    island.add(group);
-
-    addFlower(x, z, .7);
-}
-
-// ================================================
-// MEDIUM: SHRUBS
-// ================================================
-
-function addShrub(x, z) {
-
-    const group = new THREE.Group();
-    group.position.set(x, groundY, z);
-
-    for (let i = 0; i < 16; i++) {
-
-        const leaf = new THREE.Mesh(
-            new THREE.IcosahedronGeometry(
-                .16 + Math.random() * .12,
-                2
-            ),
-            greens[i % greens.length]
-        );
-
-        leaf.position.set(
-            (Math.random() - .5) * .65,
-            .2 + Math.random() * .3,
-            (Math.random() - .5) * .65
-        );
-
-        leaf.castShadow = true;
-        group.add(leaf);
-    }
-
-    island.add(group);
-}
-
-// ================================================
-// MEDIUM / HARD: TREES
-// ================================================
-
-function addTree(x, z, flowering = false) {
-
-    const group = new THREE.Group();
-    group.position.set(x, groundY, z);
-
-    const height = flowering ? 1.65 : 1.4;
-
-    const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(.05, .13, height, 9),
-        brown
-    );
-
-    trunk.position.y = height / 2;
-    trunk.castShadow = true;
-    group.add(trunk);
-
-    // Branches
-
-    for (let i = 0; i < 4; i++) {
-
-        const angle = i * Math.PI / 2;
-
-        const branch = new THREE.Mesh(
-            new THREE.CylinderGeometry(.015, .04, .55, 7),
-            brown
-        );
-
-        branch.position.set(
-            Math.cos(angle) * .15,
-            height * .7,
-            Math.sin(angle) * .15
-        );
-
-        branch.rotation.z = -.4 * Math.cos(angle);
-        branch.rotation.x = .4 * Math.sin(angle);
-
-        group.add(branch);
-    }
-
-    // Irregular leafy crown
-
-    const count = flowering ? 22 : 18;
-
-    for (let i = 0; i < count; i++) {
-
-        const size = flowering
-            ? .17 + Math.random() * .14
-            : .2 + Math.random() * .15;
-
-        const leaf = new THREE.Mesh(
-            new THREE.IcosahedronGeometry(size, 2),
-            flowering
-                ? flowers[i % flowers.length]
-                : greens[i % greens.length]
-        );
-
-        const angle = i * 2.4;
-
-        leaf.position.set(
-            Math.cos(angle) * (.15 + Math.random() * .4),
-            height + Math.random() * .5,
-            Math.sin(angle) * (.15 + Math.random() * .4)
-        );
-
-        leaf.castShadow = true;
-        group.add(leaf);
-    }
-
-    island.add(group);
-}
-
-// ================================================
-// ROCKS
-// ================================================
-
-function addRock(x, z) {
-
-    const rock = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(
-            .1 + Math.random() * .15,
-            0
-        ),
-        rockMaterial
-    );
-
-    rock.position.set(x, groundY + .04, z);
-    rock.scale.set(1.2, .8, 1);
-    rock.rotation.set(Math.random(), Math.random(), Math.random());
-    rock.castShadow = true;
-
-    island.add(rock);
-}
-
-// ================================================
-// GRASS DETAIL
-// ================================================
-
-function addGrass(x, z) {
-
-    const group = new THREE.Group();
-    group.position.set(x, groundY, z);
-
-    for (let i = 0; i < 4; i++) {
-
-        const blade = new THREE.Mesh(
-            new THREE.ConeGeometry(.035, .2, 5),
-            greens[Math.floor(Math.random() * greens.length)]
-        );
-
-        blade.position.set(
-            (Math.random() - .5) * .13,
-            .09,
-            (Math.random() - .5) * .13
-        );
-
-        group.add(blade);
-    }
-
-    island.add(group);
-}
-
-// ================================================
-// WINDING PATH
-// ================================================
-
-const pathMaterial = new THREE.MeshStandardMaterial({
-    color: "#b6a384",
-    roughness: 1
-});
-
-const pathPoints = [
-    new THREE.Vector3(-1.5, groundY + .012, 4.5),
-    new THREE.Vector3(-1, groundY + .012, 3),
-    new THREE.Vector3(.1, groundY + .012, 1.5),
-    new THREE.Vector3(.5, groundY + .012, 0),
-    new THREE.Vector3(-.3, groundY + .012, -1.5),
-    new THREE.Vector3(-.9, groundY + .012, -3),
-    new THREE.Vector3(-.3, groundY + .012, -4.4)
+const fill = new THREE.DirectionalLight(0x9dc9df,1.0);fill.position.set(8,6,-7);scene.add(fill);
+
+const island = new THREE.Group(); scene.add(island);
+const groundY=.10, radius=4.65;
+const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+const soil=mat("#493625"), turf=mat("#68945a"), rimMat=mat("#477d4d");
+const greens=["#315d35","#477b42","#62914e","#79a45e","#91ad6b","#a0b879"].map(c=>mat(c));
+const petalMats=["#e89bb8","#d77da1","#b58bc9","#f2c8d8","#f5e8ed","#eaa18f"].map(c=>mat(c,.72));
+const stemMat=mat("#527743"), bark=mat("#765038"), pathMat=mat("#c4ad86"), stoneMat=mat("#888578");
+
+const base=new THREE.Mesh(new THREE.CylinderGeometry(4.72,4.25,1.05,128),soil);
+base.position.y=-.48;base.castShadow=true;base.receiveShadow=true;island.add(base);
+const top=new THREE.Mesh(new THREE.CircleGeometry(radius,128),turf);
+top.rotation.x=-Math.PI/2;top.position.y=groundY;top.receiveShadow=true;island.add(top);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,.065,12,160),rimMat);
+rim.rotation.x=Math.PI/2;rim.position.y=groundY;island.add(rim);
+
+// Natural winding path; a narrow open corridor keeps planting beds readable.
+const pathPoints=[
+ new THREE.Vector3(-1.15,groundY+.018,4.55),new THREE.Vector3(-.85,groundY+.018,3.25),
+ new THREE.Vector3(-.15,groundY+.018,2.05),new THREE.Vector3(.42,groundY+.018,.65),
+ new THREE.Vector3(.12,groundY+.018,-.8),new THREE.Vector3(-.62,groundY+.018,-2.15),
+ new THREE.Vector3(-.45,groundY+.018,-3.55),new THREE.Vector3(.05,groundY+.018,-4.5)
 ];
+const pathCurve=new THREE.CatmullRomCurve3(pathPoints);
+const path=new THREE.Mesh(new THREE.TubeGeometry(pathCurve,160,.20,12,false),pathMat);
+path.receiveShadow=true;island.add(path);
 
-const curve = new THREE.CatmullRomCurve3(pathPoints);
-
-const pathway = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 120, .23, 10, false),
-    pathMaterial
-);
-
-island.add(pathway);
-
-// ================================================
-// GARDEN GENERATOR
-// ================================================
-
-function addGarden(stats) {
-
-    const total = stats.easy + stats.medium + stats.hard;
-
-    if (total === 0) return;
-
-    const cap = Math.min(125, total);
-
-    const amounts = [
-        stats.easy / total * cap,
-        stats.medium / total * cap,
-        stats.hard / total * cap
-    ];
-
-    const counts = amounts.map(Math.floor);
-
-    let remaining = cap - counts.reduce((a, b) => a + b, 0);
-
-    const fractions = amounts
-        .map((v, i) => ({
-            index: i,
-            fraction: v - Math.floor(v)
-        }))
-        .sort((a, b) => b.fraction - a.fraction);
-
-    for (let i = 0; i < remaining; i++) {
-        counts[fractions[i].index]++;
-    }
-
-    const plants = [
-        ...Array(counts[0]).fill("easy"),
-        ...Array(counts[1]).fill("medium"),
-        ...Array(counts[2]).fill("hard")
-    ];
-
-    // Randomize difficulty placement
-
-    for (let i = plants.length - 1; i > 0; i--) {
-
-        const j = Math.floor(Math.random() * (i + 1));
-
-        [plants[i], plants[j]] = [plants[j], plants[i]];
-    }
-
-    // Plant placement
-
-    for (const kind of plants) {
-
-        const p = randomPosition();
-
-        if (kind === "easy") {
-
-            Math.random() < .5
-                ? addFern(p.x, p.z)
-                : addRosette(p.x, p.z);
-
-        } else if (kind === "medium") {
-
-            Math.random() < .6
-                ? addShrub(p.x, p.z)
-                : addTree(p.x, p.z);
-
-        } else {
-
-            addTree(p.x, p.z, true);
-        }
-    }
-
-    // Ground decorations
-
-    for (let i = 0; i < 65; i++) {
-        const p = randomPosition();
-        addGrass(p.x, p.z);
-    }
-
-    for (let i = 0; i < 28; i++) {
-        const p = randomPosition();
-        addRock(p.x, p.z);
-    }
+// Leaf geometry: tapered, curved leaf surface with a visible central vein.
+const leafShape=new THREE.Shape();
+leafShape.moveTo(0,0);leafShape.quadraticCurveTo(.12,.18,0,.48);
+leafShape.quadraticCurveTo(-.12,.18,0,0);
+const leafGeo=new THREE.ShapeGeometry(leafShape,12);
+function addLeaf(parent, x,y,z, angle, scale, material, tilt=0){
+ const leaf=new THREE.Mesh(leafGeo,material);
+ leaf.position.set(x,y,z);leaf.rotation.set(tilt,angle,0);
+ leaf.scale.set(scale,scale,scale);leaf.castShadow=true;parent.add(leaf);
+}
+function addFlower(x,z,s=1){
+ const g=new THREE.Group();g.position.set(x,groundY,z);g.scale.setScalar(s);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.24,8),stemMat);stem.position.y=.12;g.add(stem);
+ const color=petalMats[Math.floor(Math.random()*petalMats.length)];
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;const p=new THREE.Mesh(new THREE.SphereGeometry(.052,16,12),color);p.scale.set(1,.55,.78);p.position.set(Math.cos(a)*.065,.255,Math.sin(a)*.065);g.add(p);}
+ const center=new THREE.Mesh(new THREE.SphereGeometry(.027,12,10),mat("#e8c76b",.6));center.position.y=.26;g.add(center);
+ island.add(g);
+}
+function addFern(x,z,s=1){
+ const g=new THREE.Group();g.position.set(x,groundY,z);g.scale.setScalar(s);
+ for(let i=0;i<9;i++){
+  const a=i*Math.PI*2/9, len=.34+Math.random()*.12;
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.008,.012,len,6),stemMat);
+  stem.position.set(Math.cos(a)*.13,.13,Math.sin(a)*.13);stem.rotation.z=-Math.cos(a)*.65;stem.rotation.x=Math.sin(a)*.65;g.add(stem);
+  for(let j=1;j<=3;j++){
+   const t=j/4, px=Math.cos(a)*(.05+t*.20), pz=Math.sin(a)*(.05+t*.20);
+   addLeaf(g,px,.08+t*.13,pz,a+(j%2?-.8:.8),.45,greens[(i+j)%greens.length],.35);
+  }
+ }
+ island.add(g);
+}
+function addRosette(x,z,s=1){
+ const g=new THREE.Group();g.position.set(x,groundY,z);g.scale.setScalar(s);
+ for(let i=0;i<11;i++){const a=i*Math.PI*2/11;addLeaf(g,Math.cos(a)*.12,.035,Math.sin(a)*.12,a,.88,greens[i%greens.length],-.25);}
+ const bud=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),greens[3]);bud.position.y=.08;g.add(bud);island.add(g);
+}
+function addShrub(x,z,s=1){
+ const g=new THREE.Group();g.position.set(x,groundY,z);g.scale.setScalar(s);
+ // Layered oval leaf sprays, not repeated spherical balls.
+ for(let i=0;i<17;i++){
+  const a=i*2.399, r=.12+(i%4)*.075, y=.18+(i%5)*.055;
+  addLeaf(g,Math.cos(a)*r,y,Math.sin(a)*r,a,.72,greens[i%greens.length],-.38);
+ }
+ const core=new THREE.Mesh(new THREE.SphereGeometry(.19,24,16),greens[1]);core.scale.set(1,.68,1);core.position.y=.22;g.add(core);
+ island.add(g);
+}
+function addTree(x,z,flowering=false,s=1){
+ const g=new THREE.Group();g.position.set(x,groundY,z);g.scale.setScalar(s);
+ const h=flowering?1.28:1.02;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.035,.085,h,12),bark);trunk.position.y=h/2;trunk.castShadow=true;g.add(trunk);
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2+.3;
+  const branch=new THREE.Mesh(new THREE.CylinderGeometry(.012,.027,.43,9),bark);
+  branch.position.set(Math.cos(a)*.13,h*.76,Math.sin(a)*.13);branch.rotation.z=-Math.cos(a)*.48;branch.rotation.x=Math.sin(a)*.48;g.add(branch);
+ }
+ // Distinct leaf clusters with ellipsoid foliage and individual leaf accents.
+ const clusters=flowering?5:6;
+ for(let i=0;i<clusters;i++){
+  const a=i*2.4, r=.22+(i%2)*.13;
+  const cluster=new THREE.Mesh(new THREE.SphereGeometry(.23,24,18),flowering?petalMats[(i+1)%petalMats.length]:greens[(i+1)%greens.length]);
+  cluster.scale.set(1,.82,1);cluster.position.set(Math.cos(a)*r,h+.12+(i%3)*.12,Math.sin(a)*r);cluster.castShadow=true;g.add(cluster);
+ }
+ if(flowering){
+  for(let i=0;i<13;i++){
+   const a=i*2.4,r=.22+(i%3)*.12;
+   const blossom=new THREE.Mesh(new THREE.SphereGeometry(.065,16,12),petalMats[i%petalMats.length]);
+   blossom.position.set(Math.cos(a)*r,h+.12+(i%4)*.10,Math.sin(a)*r);g.add(blossom);
+  }
+ }
+ island.add(g);
+}
+function addGrassTuft(x,z){
+ const g=new THREE.Group();g.position.set(x,groundY,z);
+ for(let i=0;i<5;i++){const a=i*2.4;const blade=new THREE.Mesh(new THREE.ConeGeometry(.025,.16,8),greens[i%greens.length]);blade.position.set(Math.cos(a)*.035,.08,Math.sin(a)*.035);blade.rotation.z=Math.cos(a)*.22;blade.rotation.x=Math.sin(a)*.22;g.add(blade);}
+ island.add(g);
+}
+function addRock(x,z,s=.1){
+ const r=new THREE.Mesh(new THREE.DodecahedronGeometry(s,1),stoneMat);
+ r.position.set(x,groundY+s*.35,z);r.scale.set(1.2,.65,1);r.rotation.y=Math.random()*Math.PI;r.castShadow=true;island.add(r);
 }
 
-// ================================================
-// FLOATING ISLAND UNDERSIDE DETAILS
-// ================================================
-
-for (let i = 0; i < 60; i++) {
-
-    const angle = Math.random() * Math.PI * 2;
-    const radius = 4.2 + Math.random() * .5;
-
-    const rock = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(
-            .12 + Math.random() * .2,
-            0
-        ),
-        rockMaterial
-    );
-
-    rock.position.set(
-        Math.cos(angle) * radius,
-        -.9 - Math.random() * .65,
-        Math.sin(angle) * radius
-    );
-
-    rock.rotation.set(
-        Math.random(),
-        Math.random(),
-        Math.random()
-    );
-
-    island.add(rock);
+// Deterministic, spaced positions. No plant is placed on the path or too close to another.
+const occupied=[];
+function distanceToPath(x,z){
+ let best=99;
+ for(let i=0;i<=80;i++){const p=pathCurve.getPoint(i/80);best=Math.min(best,Math.hypot(x-p.x,z-p.z));}
+ return best;
 }
-
-// ================================================
-// LOAD ACTUAL LEETCODE STATISTICS
-// ================================================
-
-async function loadStats() {
-
-    const status = document.getElementById("status");
-
-    try {
-
-        const response = await fetch("./stats.json", {
-            cache: "no-store"
-        });
-
-        if (!response.ok) {
-            throw new Error("stats.json unavailable");
-        }
-
-        const stats = await response.json();
-
-        const values = [
-            stats.easy,
-            stats.medium,
-            stats.hard,
-            stats.total
-        ];
-
-        if (!values.every(v =>
-            Number.isSafeInteger(v) && v >= 0
-        )) {
-            throw new Error("Invalid statistics format");
-        }
-
-        if (
-            stats.easy + stats.medium + stats.hard
-            !== stats.total
-        ) {
-            throw new Error("Statistics total mismatch");
-        }
-
-        document.getElementById("easy").textContent =
-            stats.easy.toLocaleString();
-
-        document.getElementById("medium").textContent =
-            stats.medium.toLocaleString();
-
-        document.getElementById("hard").textContent =
-            stats.hard.toLocaleString();
-
-        document.getElementById("total").textContent =
-            stats.total.toLocaleString();
-
-        addGarden(stats);
-
-        status.textContent = "GARDEN SUCCESSFULLY GENERATED";
-
-    } catch (error) {
-
-        console.error(error);
-
-        status.textContent =
-            "Statistics unavailable. Check stats.json.";
-    }
+function getPosition(minGap){
+ for(let attempt=0;attempt<1800;attempt++){
+  const a=Math.random()*Math.PI*2, r=Math.sqrt(Math.random())*4.28;
+  const x=Math.cos(a)*r,z=Math.sin(a)*r;
+  if(distanceToPath(x,z)<.40)continue;
+  if(occupied.some(p=>Math.hypot(p.x-x,p.z-z)<Math.max(minGap,p.gap)))continue;
+  occupied.push({x,z,gap:minGap*.72});return{x,z};
+ }
+ return null;
 }
-
-loadStats();
-
-// ================================================
-// ANIMATION
-// ================================================
-
-function animate() {
-
-    requestAnimationFrame(animate);
-
-    controls.update();
-
-    renderer.render(scene, camera);
+function addBorderDetails(){
+ // A few restrained rock groups along the underside, not a ring of clutter.
+ for(let i=0;i<22;i++){
+  const a=Math.PI*2*i/22,r=4.45+Math.random()*.25;
+  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.10+Math.random()*.10,1),stoneMat);
+  rock.position.set(Math.cos(a)*r,-.95-Math.random()*.42,Math.sin(a)*r);
+  rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;island.add(rock);
+ }
 }
+function buildGarden(stats){
+ const total=stats.easy+stats.medium+stats.hard;
+ if(!total)throw new Error("No solved problems were returned.");
+ // Keep the visual legible while preserving the actual difficulty proportions.
+ const cap=Math.min(42,total);
+ const raw=[stats.easy,stats.medium,stats.hard].map(v=>v/total*cap);
+ const counts=raw.map(Math.floor);
+ let remainder=cap-counts.reduce((a,b)=>a+b,0);
+ raw.map((v,i)=>({i,frac:v-Math.floor(v)})).sort((a,b)=>b.frac-a.frac).slice(0,remainder).forEach(v=>counts[v.i]++);
+ const [easyN,mediumN,hardN]=counts;
+ // Easy: compact, clearly individual ferns and rosettes.
+ for(let i=0;i<easyN;i++){
+  const p=getPosition(.52);if(!p)break;
+  if(i%2===0)addFern(p.x,p.z,.78+Math.random()*.18);else addRosette(p.x,p.z,.82+Math.random()*.18);
+  if(i%4===0)addFlower(p.x+.12,p.z+.12,.65);
+ }
+ // Medium: mostly shrubs, with only occasional smaller trees.
+ for(let i=0;i<mediumN;i++){
+  const p=getPosition(.95);if(!p)break;
+  if(i%4===3)addTree(p.x,p.z,false,.78+Math.random()*.10);else addShrub(p.x,p.z,.78+Math.random()*.16);
+ }
+ // Hard: spaced feature flowering trees, scaled to fit the island.
+ for(let i=0;i<hardN;i++){
+  const p=getPosition(1.35);if(!p)break;
+  addTree(p.x,p.z,true,.82+Math.random()*.10);
+ }
+ // Light grass accents and a few stones; avoid filling every empty patch.
+ for(let i=0;i<34;i++){const p=getPosition(.22);if(p)addGrassTuft(p.x,p.z);}
+ for(let i=0;i<9;i++){const p=getPosition(.30);if(p)addRock(p.x,p.z,.07+Math.random()*.045);}
+ addBorderDetails();
+}
+async function loadStats(){
+ const status=document.querySelector("#status");
+ try{
+  const response=await fetch("./stats.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("stats.json could not be loaded");
+  const s=await response.json();
+  const vals=[s.easy,s.medium,s.hard,s.total];
+  if(!vals.every(v=>Number.isSafeInteger(v)&&v>=0)||s.easy+s.medium+s.hard!==s.total)throw new Error("Invalid stats.json values");
+  for(const key of ["easy","medium","hard","total"])document.getElementById(key).textContent=s[key].toLocaleString();
+  buildGarden(s);status.textContent="GARDEN SUCCESSFULLY GENERATED";
+ }catch(e){console.error(e);status.textContent="Statistics unavailable. Check stats.json.";}
+}
+await loadStats();
 
-animate();
-
-// ================================================
-// RESIZE
-// ================================================
-
-window.addEventListener("resize", () => {
-
-    camera.aspect = innerWidth / innerHeight;
-
-    camera.updateProjectionMatrix();
-
-    renderer.setSize(innerWidth, innerHeight);
-});
-
+// Explicit angle setter makes the GIF a true seamless 360-degree loop.
+window.setGardenRotation=(angle)=>{island.rotation.y=angle;renderer.render(scene,camera);};
+let previous=performance.now();
+function animate(now){
+ requestAnimationFrame(animate);
+ const delta=Math.min((now-previous)/1000,.05);previous=now;
+ island.rotation.y=(island.rotation.y+delta*.105)%(Math.PI*2);
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 </script>
 </body>
 </html>
