@@ -1,24 +1,36 @@
-name: Update 3D LeetCode Ecosystem
+
+name: Update LeetCode Garden
 
 on:
   schedule:
-    - cron: "0 */12 * * *"
+    - cron: "0 0 * * *"
+
   workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths:
+      - "generate_ecosystem.py"
+      - ".github/workflows/update-ecosystem.yml"
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  update-garden:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
-      - name: Generate 3D Ecosystem SVG
+      - name: Generate garden
         env:
           LEETCODE_USERNAME: SHRIJA_S_S
         run: python generate_ecosystem.py
@@ -28,4 +40,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add leetcode-ecosystem.svg
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update LeetCode 3D ecosystem" && git push)
+          git diff --cached --quiet || git commit -m "Update LeetCode garden statistics"
+          git push
