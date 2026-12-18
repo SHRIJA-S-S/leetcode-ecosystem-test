@@ -22,9 +22,12 @@ query getUserProfile($username: String!) {
 
 
 def fetch_stats():
+
     payload = json.dumps({
         "query": QUERY,
-        "variables": {"username": USERNAME}
+        "variables": {
+            "username": USERNAME
+        }
     }).encode("utf-8")
 
     request = urllib.request.Request(
@@ -37,45 +40,67 @@ def fetch_stats():
         }
     )
 
-    with urllib.request.urlopen(request, timeout=30) as response:
-        result = json.loads(response.read().decode("utf-8"))
+    with urllib.request.urlopen(
+        request,
+        timeout=30
+    ) as response:
+
+        result = json.loads(
+            response.read().decode("utf-8")
+        )
 
     if result.get("errors"):
-        raise RuntimeError(f"LeetCode API error: {result['errors']}")
+        raise RuntimeError(
+            f"LeetCode API error: {result['errors']}"
+        )
 
-    user = result.get("data", {}).get("matchedUser")
+    user = (
+        result.get("data", {})
+        .get("matchedUser")
+    )
 
     if not user:
-        raise RuntimeError(f"LeetCode user not found: {USERNAME}")
+        raise RuntimeError(
+            f"LeetCode user not found: {USERNAME}"
+        )
 
-    submissions = user["submitStats"]["acSubmissionNum"]
+    submissions = (
+        user["submitStats"]["acSubmissionNum"]
+    )
 
     counts = {
         item["difficulty"]: int(item["count"])
         for item in submissions
     }
 
+    easy = counts.get("Easy", 0)
+    medium = counts.get("Medium", 0)
+    hard = counts.get("Hard", 0)
+
     stats = {
         "username": USERNAME,
-        "easy": counts.get("Easy", 0),
-        "medium": counts.get("Medium", 0),
-        "hard": counts.get("Hard", 0),
-        "total": (
-            counts.get("Easy", 0)
-            + counts.get("Medium", 0)
-            + counts.get("Hard", 0)
-        ),
-        "updated_at": datetime.now(timezone.utc).isoformat()
+        "easy": easy,
+        "medium": medium,
+        "hard": hard,
+        "total": easy + medium + hard,
+        "updated_at": datetime.now(
+            timezone.utc
+        ).isoformat()
     }
 
     return stats
 
 
 def main():
+
     stats = fetch_stats()
 
     output = Path("site/stats.json")
-    output.parent.mkdir(parents=True, exist_ok=True)
+
+    output.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
     output.write_text(
         json.dumps(stats, indent=2),
@@ -84,6 +109,10 @@ def main():
 
     print("LeetCode statistics updated:")
     print(json.dumps(stats, indent=2))
+
+    print(
+        f"Garden will contain {stats['total']} plants."
+    )
 
 
 if __name__ == "__main__":
