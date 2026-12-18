@@ -1,10 +1,10 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LeetCode Ecosystem — Botanical Garden</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode Ecosystem | 3D Botanical Garden</title>
 
 <script type="importmap">
 {
@@ -15,7 +15,9 @@
 </script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 html, body {
   margin: 0;
@@ -32,7 +34,9 @@ html, body {
   inset: 0;
 }
 
-canvas { display: block; }
+canvas {
+  display: block;
+}
 
 .panel {
   position: fixed;
@@ -43,7 +47,7 @@ canvas { display: block; }
   padding: 20px;
   border: 1px solid #344a39;
   border-radius: 16px;
-  background: rgba(10,20,18,.88);
+  background: rgba(10,20,18,.91);
   backdrop-filter: blur(14px);
 }
 
@@ -106,6 +110,7 @@ h1 {
   margin-top: 13px;
   font-size: 10px;
   color: #a0cb8c;
+  line-height: 1.5;
 }
 
 .hint {
@@ -116,22 +121,27 @@ h1 {
   padding: 10px 17px;
   border: 1px solid #344a39;
   border-radius: 30px;
-  background: rgba(10,20,18,.85);
+  background: rgba(10,20,18,.88);
   font-size: 10px;
   color: #c2d0c1;
   white-space: nowrap;
 }
 
-@media(max-width:600px) {
+@media(max-width:650px) {
   .panel {
     top: 10px;
     left: 10px;
-    width: 210px;
+    width: 205px;
     padding: 13px;
   }
+
   h1 { font-size: 17px; }
   .total { font-size: 29px; }
-  .hint { font-size: 8px; }
+
+  .hint {
+    font-size: 8px;
+    bottom: 10px;
+  }
 }
 </style>
 </head>
@@ -142,8 +152,12 @@ h1 {
 
 <section class="panel">
   <div class="eyebrow">PERSONAL CODING UNIVERSE</div>
+
   <h1>LeetCode Ecosystem</h1>
-  <div class="subtitle">A garden grown through problem solving.</div>
+
+  <div class="subtitle">
+    A garden grown through problem solving.
+  </div>
 
   <div class="total">
     <span id="total">---</span>
@@ -151,21 +165,27 @@ h1 {
   </div>
 
   <div class="stat">
-    <span class="stat-label"><i class="dot easy"></i>Easy</span>
+    <span class="stat-label">
+      <i class="dot easy"></i>Easy
+    </span>
     <strong id="easy">--</strong>
   </div>
 
   <div class="stat">
-    <span class="stat-label"><i class="dot medium"></i>Medium</span>
+    <span class="stat-label">
+      <i class="dot medium"></i>Medium
+    </span>
     <strong id="medium">--</strong>
   </div>
 
   <div class="stat">
-    <span class="stat-label"><i class="dot hard"></i>Hard</span>
+    <span class="stat-label">
+      <i class="dot hard"></i>Hard
+    </span>
     <strong id="hard">--</strong>
   </div>
 
-  <div id="status">Growing your garden…</div>
+  <div id="status">Growing your garden...</div>
 </section>
 
 <div class="hint">
@@ -173,18 +193,27 @@ h1 {
 </div>
 
 <script type="module">
+
 import * as THREE from "three";
 
+/* ------------------------------
+   SCENE
+------------------------------ */
+
 const scene = new THREE.Scene();
+
 scene.background = new THREE.Color("#080e14");
-scene.fog = new THREE.Fog("#080e14", 19, 34);
+scene.fog = new THREE.Fog("#080e14", 23, 38);
 
 const camera = new THREE.PerspectiveCamera(
-  38, innerWidth / innerHeight, .1, 100
+  38,
+  innerWidth / innerHeight,
+  0.1,
+  100
 );
 
-camera.position.set(10, 8.2, 11.5);
-camera.lookAt(0, .15, 0);
+camera.position.set(9, 8.5, 12);
+camera.lookAt(0, 0.15, 0);
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
@@ -194,63 +223,120 @@ const renderer = new THREE.WebGLRenderer({
 
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 
-document.querySelector("#scene").appendChild(renderer.domElement);
+document.querySelector("#scene").appendChild(
+  renderer.domElement
+);
 
-scene.add(new THREE.HemisphereLight(0xe7f3ff, 0x34442e, 2));
+/* ------------------------------
+   LIGHTING
+------------------------------ */
 
-const sun = new THREE.DirectionalLight(0xffe7c9, 3);
+scene.add(
+  new THREE.HemisphereLight(
+    0xe7f3ff,
+    0x34442e,
+    2
+  )
+);
+
+const sun = new THREE.DirectionalLight(
+  0xffe7c9,
+  3
+);
+
 sun.position.set(-7, 12, 8);
 sun.castShadow = true;
+
 sun.shadow.mapSize.set(2048, 2048);
+
 sun.shadow.camera.left = -9;
 sun.shadow.camera.right = 9;
 sun.shadow.camera.top = 9;
 sun.shadow.camera.bottom = -9;
+
 scene.add(sun);
 
-const fill = new THREE.DirectionalLight(0x9dc9df, 1);
+const fill = new THREE.DirectionalLight(
+  0x9dc9df,
+  1
+);
+
 fill.position.set(8, 6, -7);
 scene.add(fill);
+
+/* ------------------------------
+   ISLAND
+------------------------------ */
 
 const island = new THREE.Group();
 scene.add(island);
 
-const groundY = .10;
+const plantLayer = new THREE.Group();
+island.add(plantLayer);
+
+const groundY = 0.10;
 const radius = 4.65;
 
-const mat = (color, roughness = .9) =>
-  new THREE.MeshStandardMaterial({ color, roughness });
+const mat = (color, roughness = 0.9) =>
+  new THREE.MeshStandardMaterial({
+    color,
+    roughness
+  });
 
 const soil = mat("#493625");
-const turf = mat("#68945a");
+const turf = mat("#83b875");
 const rimMat = mat("#477d4d");
-
-const greens = [
-  "#315d35", "#477b42", "#62914e",
-  "#79a45e", "#91ad6b", "#a0b879"
-].map(c => mat(c));
-
-const petalMats = [
-  "#e89bb8", "#d77da1", "#b58bc9",
-  "#f2c8d8", "#f5e8ed", "#eaa18f"
-].map(c => mat(c, .72));
-
 const stemMat = mat("#527743");
 const bark = mat("#765038");
-const pathMat = mat("#c4ad86");
-const stoneMat = mat("#888578");
+const pathMat = mat("#d7c29b");
+const stoneMat = mat("#77776d");
+
+const greens = [
+  "#315d35",
+  "#477b42",
+  "#62914e",
+  "#79a45e",
+  "#91ad6b",
+  "#a0b879",
+  "#245b37"
+].map(c => mat(c));
+
+const petals = [
+  "#e89bb8",
+  "#d77da1",
+  "#b58bc9",
+  "#f2c8d8",
+  "#f5e8ed",
+  "#eaa18f"
+].map(c => mat(c, 0.65));
+
+/* Flat top and tapered soil base */
+
+const baseHeight = 1.05;
+const baseTopRadius = 4.72;
+const baseBottomRadius = 4.25;
+const baseCenterY = -0.48;
 
 const base = new THREE.Mesh(
-  new THREE.CylinderGeometry(4.72, 4.25, 1.05, 128),
+  new THREE.CylinderGeometry(
+    baseTopRadius,
+    baseBottomRadius,
+    baseHeight,
+    128,
+    1
+  ),
   soil
 );
-base.position.y = -.48;
+
+base.position.y = baseCenterY;
 base.castShadow = true;
 base.receiveShadow = true;
 island.add(base);
@@ -259,539 +345,797 @@ const top = new THREE.Mesh(
   new THREE.CircleGeometry(radius, 128),
   turf
 );
+
 top.rotation.x = -Math.PI / 2;
 top.position.y = groundY;
 top.receiveShadow = true;
 island.add(top);
 
 const rim = new THREE.Mesh(
-  new THREE.TorusGeometry(radius, .065, 12, 160),
+  new THREE.TorusGeometry(radius, 0.065, 12, 160),
   rimMat
 );
+
 rim.rotation.x = Math.PI / 2;
 rim.position.y = groundY;
 island.add(rim);
 
-// Winding garden pathway
+/* ------------------------------
+   WINDING PATH
+------------------------------ */
+
 const pathPoints = [
-  new THREE.Vector3(-1.15, groundY+.018, 4.55),
-  new THREE.Vector3(-.85, groundY+.018, 3.25),
-  new THREE.Vector3(-.15, groundY+.018, 2.05),
-  new THREE.Vector3(.42, groundY+.018, .65),
-  new THREE.Vector3(.12, groundY+.018, -.8),
-  new THREE.Vector3(-.62, groundY+.018, -2.15),
-  new THREE.Vector3(-.45, groundY+.018, -3.55),
-  new THREE.Vector3(.05, groundY+.018, -4.5)
+  new THREE.Vector3(-1.15, groundY + 0.02, 4.5),
+  new THREE.Vector3(-0.85, groundY + 0.02, 3.25),
+  new THREE.Vector3(-0.15, groundY + 0.02, 2.05),
+  new THREE.Vector3(0.42, groundY + 0.02, 0.65),
+  new THREE.Vector3(0.12, groundY + 0.02, -0.8),
+  new THREE.Vector3(-0.62, groundY + 0.02, -2.15),
+  new THREE.Vector3(-0.45, groundY + 0.02, -3.55),
+  new THREE.Vector3(0.05, groundY + 0.02, -4.5)
 ];
 
-const pathCurve = new THREE.CatmullRomCurve3(pathPoints);
+const pathCurve = new THREE.CatmullRomCurve3(
+  pathPoints
+);
 
 const path = new THREE.Mesh(
-  new THREE.TubeGeometry(pathCurve, 160, .20, 12, false),
+  new THREE.TubeGeometry(
+    pathCurve,
+    180,
+    0.19,
+    16,
+    false
+  ),
   pathMat
 );
 
 path.receiveShadow = true;
 island.add(path);
 
-// Leaf geometry
-const leafShape = new THREE.Shape();
-leafShape.moveTo(0, 0);
-leafShape.quadraticCurveTo(.12, .18, 0, .48);
-leafShape.quadraticCurveTo(-.12, .18, 0, 0);
+/* ------------------------------
+   LEAF GEOMETRY
+------------------------------ */
 
-const leafGeo = new THREE.ShapeGeometry(leafShape, 12);
+const leafGeometry = new THREE.SphereGeometry(
+  0.5,
+  16,
+  12
+);
 
-function addLeaf(parent, x, y, z, angle, scale, material, tilt = 0) {
-  const leaf = new THREE.Mesh(leafGeo, material);
+function addLeaf(
+  parent,
+  x,
+  y,
+  z,
+  angle,
+  scale,
+  material,
+  tilt = 0
+) {
+  const leaf = new THREE.Mesh(
+    leafGeometry,
+    material
+  );
+
   leaf.position.set(x, y, z);
-  leaf.rotation.set(tilt, angle, 0);
-  leaf.scale.set(scale, scale, scale);
+
+  leaf.scale.set(
+    scale * 0.48,
+    scale,
+    scale * 0.19
+  );
+
+  leaf.rotation.set(
+    tilt,
+    angle,
+    tilt * 0.3
+  );
+
   leaf.castShadow = true;
   parent.add(leaf);
 }
 
-// Small flowering plants
-function addFlower(x, z, s = 1) {
-  const g = new THREE.Group();
-  g.position.set(x, groundY, z);
-  g.scale.setScalar(s);
+/* ------------------------------
+   EASY: SMALL FLOWERING PLANTS
+------------------------------ */
 
-  const stem = new THREE.Mesh(
-    new THREE.CylinderGeometry(.012, .018, .24, 8),
-    stemMat
-  );
+function addSmallPlant(x, z, scale = 1, variant = 0) {
 
-  stem.position.y = .12;
-  g.add(stem);
+  const group = new THREE.Group();
 
-  const color = petalMats[
-    Math.floor(Math.random() * petalMats.length)
+  group.position.set(x, groundY, z);
+  group.scale.setScalar(scale);
+
+  const count = variant % 2 === 0 ? 8 : 7;
+
+  for (let i = 0; i < count; i++) {
+
+    const angle = i * Math.PI * 2 / count;
+
+    const leaf = new THREE.Mesh(
+      new THREE.SphereGeometry(0.5, 12, 10),
+      greens[i % greens.length]
+    );
+
+    leaf.scale.set(0.095, 0.19, 0.055);
+
+    leaf.position.set(
+      Math.cos(angle) * 0.14,
+      0.105 + (i % 3) * 0.025,
+      Math.sin(angle) * 0.14
+    );
+
+    leaf.rotation.z = -Math.cos(angle) * 0.55;
+    leaf.rotation.x = Math.sin(angle) * 0.55;
+
+    group.add(leaf);
+  }
+
+  const flowerColor = petals[
+    variant % petals.length
   ];
 
-  for (let i = 0; i < 6; i++) {
-    const a = i * Math.PI / 3;
-    const p = new THREE.Mesh(
-      new THREE.SphereGeometry(.052, 16, 12),
-      color
-    );
-
-    p.scale.set(1, .55, .78);
-    p.position.set(Math.cos(a)*.065, .255, Math.sin(a)*.065);
-    g.add(p);
-  }
-
   const center = new THREE.Mesh(
-    new THREE.SphereGeometry(.027, 12, 10),
-    mat("#e8c76b", .6)
+    new THREE.SphereGeometry(0.055, 16, 12),
+    flowerColor
   );
 
-  center.position.y = .26;
-  g.add(center);
-  island.add(g);
-}
+  center.position.y = 0.25;
+  group.add(center);
 
-// Easy: ferns
-function addFern(x, z, s = 1) {
-  const g = new THREE.Group();
-  g.position.set(x, groundY, z);
-  g.scale.setScalar(s);
-
-  for (let i = 0; i < 9; i++) {
-    const a = i * Math.PI * 2 / 9;
-    const len = .34 + Math.random() * .12;
-
-    const stem = new THREE.Mesh(
-      new THREE.CylinderGeometry(.008, .012, len, 6),
-      stemMat
-    );
-
-    stem.position.set(
-      Math.cos(a)*.13,
-      .13,
-      Math.sin(a)*.13
-    );
-
-    stem.rotation.z = -Math.cos(a)*.65;
-    stem.rotation.x = Math.sin(a)*.65;
-    g.add(stem);
-
-    for (let j = 1; j <= 3; j++) {
-      const t = j / 4;
-      const px = Math.cos(a) * (.05 + t*.20);
-      const pz = Math.sin(a) * (.05 + t*.20);
-
-      addLeaf(
-        g, px, .08+t*.13, pz,
-        a+(j%2 ? -.8 : .8),
-        .45, greens[(i+j)%greens.length], .35
-      );
-    }
-  }
-
-  island.add(g);
-}
-
-// Easy: rosette plants
-function addRosette(x, z, s = 1) {
-  const g = new THREE.Group();
-  g.position.set(x, groundY, z);
-  g.scale.setScalar(s);
-
-  for (let i = 0; i < 11; i++) {
-    const a = i * Math.PI * 2 / 11;
-
-    addLeaf(
-      g,
-      Math.cos(a)*.12,
-      .035,
-      Math.sin(a)*.12,
-      a,
-      .88,
-      greens[i%greens.length],
-      -.25
-    );
-  }
-
-  const bud = new THREE.Mesh(
-    new THREE.SphereGeometry(.075, 16, 12),
-    greens[3]
+  const flowerCenter = new THREE.Mesh(
+    new THREE.SphereGeometry(0.023, 12, 10),
+    mat("#e8c76b", 0.6)
   );
 
-  bud.position.y = .08;
-  g.add(bud);
-  island.add(g);
+  flowerCenter.position.y = 0.29;
+  group.add(flowerCenter);
+
+  plantLayer.add(group);
 }
 
-// Medium: shrubs
-function addShrub(x, z, s = 1) {
-  const g = new THREE.Group();
-  g.position.set(x, groundY, z);
-  g.scale.setScalar(s);
+/* ------------------------------
+   MEDIUM: NATURAL SHRUBS
+------------------------------ */
 
-  for (let i = 0; i < 17; i++) {
-    const a = i * 2.399;
-    const r = .12 + (i%4)*.075;
-    const y = .18 + (i%5)*.055;
+function addShrub(x, z, scale = 1) {
 
-    addLeaf(
-      g,
-      Math.cos(a)*r,
-      y,
-      Math.sin(a)*r,
-      a,
-      .72,
-      greens[i%greens.length],
-      -.38
+  const group = new THREE.Group();
+
+  group.position.set(x, groundY, z);
+  group.scale.setScalar(scale);
+
+  const clusterCount = 9;
+
+  for (let i = 0; i < clusterCount; i++) {
+
+    const angle = i * 2.399;
+    const r = 0.13 + (i % 3) * 0.09;
+
+    const leaf = new THREE.Mesh(
+      new THREE.SphereGeometry(
+        0.20,
+        20,
+        16
+      ),
+      greens[i % greens.length]
     );
+
+    leaf.scale.set(
+      1,
+      0.75,
+      0.9
+    );
+
+    leaf.position.set(
+      Math.cos(angle) * r,
+      0.25 + (i % 4) * 0.075,
+      Math.sin(angle) * r
+    );
+
+    leaf.castShadow = true;
+    group.add(leaf);
   }
 
-  const core = new THREE.Mesh(
-    new THREE.SphereGeometry(.19, 24, 16),
-    greens[1]
-  );
-
-  core.scale.set(1, .68, 1);
-  core.position.y = .22;
-  g.add(core);
-  island.add(g);
+  plantLayer.add(group);
 }
 
-// Medium and Hard: trees
-function addTree(x, z, flowering = false, s = 1) {
-  const g = new THREE.Group();
-  g.position.set(x, groundY, z);
-  g.scale.setScalar(s);
+/* ------------------------------
+   MEDIUM AND HARD: TREES
+------------------------------ */
 
-  const h = flowering ? 1.28 : 1.02;
+function addTree(
+  x,
+  z,
+  flowering = false,
+  scale = 1
+) {
+
+  const group = new THREE.Group();
+
+  group.position.set(x, groundY, z);
+  group.scale.setScalar(scale);
+
+  const height = flowering ? 1.15 : 0.95;
 
   const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(.035, .085, h, 12),
+    new THREE.CylinderGeometry(
+      0.035,
+      0.075,
+      height,
+      12
+    ),
     bark
   );
 
-  trunk.position.y = h / 2;
+  trunk.position.y = height / 2;
   trunk.castShadow = true;
-  g.add(trunk);
+  group.add(trunk);
+
+  /* Branches */
 
   for (let i = 0; i < 4; i++) {
-    const a = i * Math.PI / 2 + .3;
+
+    const angle = i * Math.PI / 2;
 
     const branch = new THREE.Mesh(
-      new THREE.CylinderGeometry(.012, .027, .43, 9),
+      new THREE.CylinderGeometry(
+        0.012,
+        0.025,
+        0.36,
+        9
+      ),
       bark
     );
 
     branch.position.set(
-      Math.cos(a)*.13,
-      h*.76,
-      Math.sin(a)*.13
+      Math.cos(angle) * 0.12,
+      height * 0.75,
+      Math.sin(angle) * 0.12
     );
 
-    branch.rotation.z = -Math.cos(a)*.48;
-    branch.rotation.x = Math.sin(a)*.48;
-    g.add(branch);
+    branch.rotation.z = -Math.cos(angle) * 0.48;
+    branch.rotation.x = Math.sin(angle) * 0.48;
+
+    group.add(branch);
   }
 
-  const clusters = flowering ? 5 : 6;
+  /* Leaf canopy */
 
-  for (let i = 0; i < clusters; i++) {
-    const a = i * 2.4;
-    const r = .22 + (i%2)*.13;
+  const clusterCount = 7;
 
-    const cluster = new THREE.Mesh(
-      new THREE.SphereGeometry(.23, 24, 18),
+  for (let i = 0; i < clusterCount; i++) {
+
+    const angle = i * 2.399;
+    const r = 0.19 + (i % 3) * 0.11;
+
+    const canopy = new THREE.Mesh(
+      new THREE.SphereGeometry(
+        0.25,
+        24,
+        18
+      ),
       flowering
-        ? petalMats[(i+1)%petalMats.length]
-        : greens[(i+1)%greens.length]
+        ? petals[i % petals.length]
+        : greens[i % greens.length]
     );
 
-    cluster.scale.set(1, .82, 1);
-    cluster.position.set(
-      Math.cos(a)*r,
-      h+.12+(i%3)*.12,
-      Math.sin(a)*r
+    canopy.scale.set(
+      1,
+      0.82,
+      0.95
     );
 
-    cluster.castShadow = true;
-    g.add(cluster);
+    canopy.position.set(
+      Math.cos(angle) * r,
+      height + 0.08 + (i % 3) * 0.12,
+      Math.sin(angle) * r
+    );
+
+    canopy.castShadow = true;
+    group.add(canopy);
   }
+
+  /* Extra blossoms on hard trees */
 
   if (flowering) {
-    for (let i = 0; i < 13; i++) {
-      const a = i * 2.4;
-      const r = .22 + (i%3)*.12;
+
+    for (let i = 0; i < 14; i++) {
+
+      const angle = i * 2.4;
+      const r = 0.18 + (i % 3) * 0.11;
 
       const blossom = new THREE.Mesh(
-        new THREE.SphereGeometry(.065, 16, 12),
-        petalMats[i%petalMats.length]
+        new THREE.SphereGeometry(
+          0.055,
+          16,
+          12
+        ),
+        petals[i % petals.length]
       );
 
       blossom.position.set(
-        Math.cos(a)*r,
-        h+.12+(i%4)*.10,
-        Math.sin(a)*r
+        Math.cos(angle) * r,
+        height + 0.10 + (i % 4) * 0.09,
+        Math.sin(angle) * r
       );
 
-      g.add(blossom);
+      group.add(blossom);
     }
   }
 
-  island.add(g);
+  plantLayer.add(group);
 }
 
-function addGrassTuft(x, z) {
-  const g = new THREE.Group();
-  g.position.set(x, groundY, z);
+/* ------------------------------
+   DECORATIVE GRASS
+   These do not count as problems.
+------------------------------ */
+
+function addGrass(x, z, scale = 1) {
+
+  const group = new THREE.Group();
+
+  group.position.set(x, groundY, z);
+  group.scale.setScalar(scale);
 
   for (let i = 0; i < 5; i++) {
-    const a = i * 2.4;
+
+    const angle = i * 2.4;
 
     const blade = new THREE.Mesh(
-      new THREE.ConeGeometry(.025, .16, 8),
-      greens[i%greens.length]
+      new THREE.ConeGeometry(
+        0.025,
+        0.17,
+        8
+      ),
+      greens[i % greens.length]
     );
 
     blade.position.set(
-      Math.cos(a)*.035,
-      .08,
-      Math.sin(a)*.035
+      Math.cos(angle) * 0.035,
+      0.085,
+      Math.sin(angle) * 0.035
     );
 
-    blade.rotation.z = Math.cos(a)*.22;
-    blade.rotation.x = Math.sin(a)*.22;
-    g.add(blade);
+    blade.rotation.z = Math.cos(angle) * 0.22;
+    blade.rotation.x = Math.sin(angle) * 0.22;
+
+    group.add(blade);
   }
 
-  island.add(g);
+  island.add(group);
 }
 
-function addRock(x, z, s = .1) {
-  const rock = new THREE.Mesh(
-    new THREE.DodecahedronGeometry(s, 1),
-    stoneMat
-  );
+/* ------------------------------
+   BORDER ROCKS
+   Attached to the sloping soil wall.
+------------------------------ */
 
-  rock.position.set(x, groundY+s*.35, z);
-  rock.scale.set(1.2, .65, 1);
-  rock.rotation.y = Math.random()*Math.PI;
-  rock.castShadow = true;
-  island.add(rock);
+function addBorderDetails() {
+
+  const count = 16;
+
+  for (let i = 0; i < count; i++) {
+
+    const angle =
+      Math.PI * 2 * i / count +
+      (Math.random() - 0.5) * 0.12;
+
+    const y = -0.23 - Math.random() * 0.66;
+
+    const t = (0.045 - y) / baseHeight;
+
+    const surfaceRadius =
+      baseTopRadius +
+      (baseBottomRadius - baseTopRadius) * t;
+
+    const size = 0.055 + Math.random() * 0.045;
+
+    const rock = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(size, 1),
+      stoneMat
+    );
+
+    /* Embed each stone in the side surface */
+
+    const r = surfaceRadius - size * 0.40;
+
+    rock.position.set(
+      Math.cos(angle) * r,
+      y,
+      Math.sin(angle) * r
+    );
+
+    rock.rotation.set(
+      Math.random() * 0.35,
+      angle,
+      Math.random() * 0.35
+    );
+
+    rock.scale.set(1.15, 0.85, 1);
+
+    rock.castShadow = true;
+    rock.receiveShadow = true;
+
+    island.add(rock);
+  }
 }
 
-// Plant spacing
+/* ------------------------------
+   PLANT POSITION GENERATOR
+------------------------------ */
+
 const occupied = [];
 
 function distanceToPath(x, z) {
-  let best = 99;
 
-  for (let i = 0; i <= 80; i++) {
-    const p = pathCurve.getPoint(i/80);
-    best = Math.min(best, Math.hypot(x-p.x, z-p.z));
+  let best = Infinity;
+
+  for (let i = 0; i <= 100; i++) {
+
+    const point = pathCurve.getPoint(i / 100);
+
+    best = Math.min(
+      best,
+      Math.hypot(x - point.x, z - point.z)
+    );
   }
 
   return best;
 }
 
-function getPosition(minGap) {
-  for (let attempt = 0; attempt < 1800; attempt++) {
-    const a = Math.random()*Math.PI*2;
-    const r = Math.sqrt(Math.random())*4.28;
+function createCandidates() {
 
-    const x = Math.cos(a)*r;
-    const z = Math.sin(a)*r;
+  const candidates = [];
 
-    if (distanceToPath(x,z) < .40) continue;
+  const step = 0.46;
 
-    if (
-      occupied.some(p =>
-        Math.hypot(p.x-x,p.z-z) < Math.max(minGap,p.gap)
-      )
-    ) continue;
+  for (let x = -4.15; x <= 4.15; x += step) {
 
-    occupied.push({x,z,gap:minGap*.72});
-    return {x,z};
-  }
+    for (let z = -4.15; z <= 4.15; z += step) {
 
-  return null;
-}
+      const px = x + (Math.random() - 0.5) * 0.09;
+      const pz = z + (Math.random() - 0.5) * 0.09;
 
-function addBorderDetails() {
-  for (let i = 0; i < 22; i++) {
-    const a = Math.PI*2*i/22;
-    const r = 4.45 + Math.random()*.25;
+      if (Math.hypot(px, pz) > 4.12) continue;
 
-    const rock = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(.10+Math.random()*.10,1),
-      stoneMat
-    );
+      if (distanceToPath(px, pz) < 0.38) continue;
 
-    rock.position.set(
-      Math.cos(a)*r,
-      -.95-Math.random()*.42,
-      Math.sin(a)*r
-    );
-
-    rock.rotation.set(Math.random(),Math.random(),Math.random());
-    rock.castShadow = true;
-    island.add(rock);
-  }
-}
-
-function statusText(message) {
-  document.querySelector("#status").textContent = message;
-}
-
-// EXACTLY one main plant per solved problem.
-function buildGarden(stats) {
-  const total = stats.easy + stats.medium + stats.hard;
-
-  if (!total) throw new Error("No solved problems were returned.");
-
-  const placed = {easy:0, medium:0, hard:0};
-
-  // Hard trees first
-  for (let i = 0; i < stats.hard; i++) {
-    const p = getPosition(1.02);
-
-    if (!p) {
-      throw new Error(
-        `Could place only ${placed.hard} of ${stats.hard} Hard trees.`
-      );
+      candidates.push({ x: px, z: pz });
     }
+  }
 
-    addTree(p.x,p.z,true,.78+Math.random()*.07);
+  /* Seeded-looking stable shuffle */
+
+  candidates.sort(
+    (a, b) =>
+      Math.sin(a.x * 12.7 + a.z * 8.3) -
+      Math.sin(b.x * 12.7 + b.z * 8.3)
+  );
+
+  return candidates;
+}
+
+const candidates = createCandidates();
+
+function getPosition(minGap) {
+
+  let best = -1;
+
+  for (let i = 0; i < candidates.length; i++) {
+
+    const p = candidates[i];
+
+    const valid = occupied.every(old => {
+
+      return Math.hypot(
+        p.x - old.x,
+        p.z - old.z
+      ) >= Math.max(minGap, old.gap);
+    });
+
+    if (valid) {
+      best = i;
+      break;
+    }
+  }
+
+  /* Relax spacing slightly if needed, never lose a plant */
+
+  if (best === -1) {
+
+    for (let i = 0; i < candidates.length; i++) {
+
+      const p = candidates[i];
+
+      const valid = occupied.every(old => {
+
+        return Math.hypot(
+          p.x - old.x,
+          p.z - old.z
+        ) >= 0.27;
+      });
+
+      if (valid) {
+        best = i;
+        break;
+      }
+    }
+  }
+
+  if (best === -1) {
+    throw new Error("Not enough garden space for every plant.");
+  }
+
+  const point = candidates.splice(best, 1)[0];
+
+  occupied.push({
+    x: point.x,
+    z: point.z,
+    gap: minGap * 0.72
+  });
+
+  return point;
+}
+
+/* ------------------------------
+   BUILD EXACT PLANT COUNTS
+------------------------------ */
+
+function buildGarden(stats) {
+
+  const expected = {
+    easy: stats.easy,
+    medium: stats.medium,
+    hard: stats.hard
+  };
+
+  const placed = {
+    easy: 0,
+    medium: 0,
+    hard: 0
+  };
+
+  /* Hard: flowering trees */
+
+  for (let i = 0; i < stats.hard; i++) {
+
+    const p = getPosition(0.88);
+
+    addTree(
+      p.x,
+      p.z,
+      true,
+      0.68 + Math.random() * 0.07
+    );
+
     placed.hard++;
   }
 
-  // Medium shrubs and occasional trees
+  /* Medium: shrubs and leafy trees */
+
   for (let i = 0; i < stats.medium; i++) {
-    const p = getPosition(.62);
 
-    if (!p) {
-      throw new Error(
-        `Could place only ${placed.medium} of ${stats.medium} Medium plants.`
+    const p = getPosition(0.54);
+
+    if (i % 5 === 4) {
+
+      addTree(
+        p.x,
+        p.z,
+        false,
+        0.62 + Math.random() * 0.06
       );
-    }
 
-    if (i%5===4) {
-      addTree(p.x,p.z,false,.68+Math.random()*.06);
     } else {
-      addShrub(p.x,p.z,.72+Math.random()*.08);
+
+      addShrub(
+        p.x,
+        p.z,
+        0.76 + Math.random() * 0.08
+      );
     }
 
     placed.medium++;
   }
 
-  // Easy ferns and rosettes
+  /* Easy: clearly visible small plants */
+
   for (let i = 0; i < stats.easy; i++) {
-    const p = getPosition(.30);
 
-    if (!p) {
-      throw new Error(
-        `Could place only ${placed.easy} of ${stats.easy} Easy plants.`
-      );
-    }
+    const p = getPosition(0.30);
 
-    if (i%2===0) {
-      addFern(p.x,p.z,.72+Math.random()*.12);
-    } else {
-      addRosette(p.x,p.z,.76+Math.random()*.12);
-    }
+    addSmallPlant(
+      p.x,
+      p.z,
+      0.76 + Math.random() * 0.12,
+      i
+    );
 
     placed.easy++;
   }
 
-  // Decorative details do not count as problem plants.
-  for (let i = 0; i < 22; i++) {
-    const p = getPosition(.20);
-    if (p) addGrassTuft(p.x,p.z);
-  }
+  /* Decorative grass */
 
-  for (let i = 0; i < 8; i++) {
-    const p = getPosition(.24);
-    if (p) addRock(p.x,p.z,.06+Math.random()*.035);
+  for (let i = 0; i < 24; i++) {
+
+    const p = getPosition(0.20);
+
+    addGrass(p.x, p.z, 0.65);
   }
 
   addBorderDetails();
 
-  const actual = placed.easy + placed.medium + placed.hard;
+  /* Count only actual problem plants */
 
-  if (actual !== total) {
+  const actual =
+    placed.easy +
+    placed.medium +
+    placed.hard;
+
+  const expectedTotal =
+    expected.easy +
+    expected.medium +
+    expected.hard;
+
+  if (actual !== expectedTotal) {
+
     throw new Error(
-      `Garden count mismatch: ${actual} plants for ${total} problems.`
+      `Plant mismatch: ${actual}/${expectedTotal}`
     );
   }
 
-  statusText(`${actual} / ${total} PROBLEM PLANTS GENERATED`);
+  if (plantLayer.children.length !== expectedTotal) {
+
+    throw new Error(
+      `Rendered plant mismatch: ${plantLayer.children.length}/${expectedTotal}`
+    );
+  }
+
+  document.querySelector("#status").textContent =
+    `GARDEN READY · ${actual}/${expectedTotal} PLANTS`;
 }
 
+/* ------------------------------
+   LOAD LIVE STATISTICS
+------------------------------ */
+
 async function loadStats() {
+
   const status = document.querySelector("#status");
 
   try {
-    const response = await fetch("./stats.json", {
-      cache: "no-store"
-    });
+
+    status.textContent = "Fetching LeetCode statistics...";
+
+    const response = await fetch(
+      "./stats.json?t=" + Date.now(),
+      { cache: "no-store" }
+    );
 
     if (!response.ok) {
-      throw new Error("stats.json could not be loaded");
+      throw new Error("Could not load stats.json");
     }
 
-    const s = await response.json();
+    const stats = await response.json();
 
-    const vals = [s.easy,s.medium,s.hard,s.total];
+    const values = [
+      stats.easy,
+      stats.medium,
+      stats.hard,
+      stats.total
+    ];
 
     if (
-      !vals.every(v => Number.isSafeInteger(v) && v >= 0) ||
-      s.easy+s.medium+s.hard !== s.total
+      !values.every(
+        v => Number.isSafeInteger(v) && v >= 0
+      )
     ) {
-      throw new Error("Invalid stats.json values");
+      throw new Error("Invalid statistics received");
     }
 
-    for (const key of ["easy","medium","hard","total"]) {
+    const calculated =
+      stats.easy +
+      stats.medium +
+      stats.hard;
+
+    if (calculated !== stats.total) {
+      throw new Error(
+        `Statistics mismatch: ${calculated} vs ${stats.total}`
+      );
+    }
+
+    for (const key of [
+      "easy",
+      "medium",
+      "hard",
+      "total"
+    ]) {
+
       document.getElementById(key).textContent =
-        s[key].toLocaleString();
+        stats[key].toLocaleString();
     }
 
-    buildGarden(s);
-    status.textContent = "GARDEN SUCCESSFULLY GENERATED";
+    buildGarden(stats);
 
-  } catch (e) {
-    console.error(e);
-    status.textContent = "Garden generation failed: " + e.message;
+    status.textContent =
+      `GARDEN SUCCESSFULLY GENERATED · ${calculated} PLANTS`;
+
+  } catch (error) {
+
+    console.error(error);
+
+    status.textContent =
+      "GARDEN ERROR: " + error.message;
+
+    throw error;
   }
 }
 
-await loadStats();
+/* ------------------------------
+   ROTATION
+------------------------------ */
 
-// Full rotation support for GIF capture
+let captureMode = false;
+
 window.setGardenRotation = angle => {
+
+  captureMode = true;
+
   island.rotation.y = angle;
-  renderer.render(scene,camera);
+
+  renderer.render(scene, camera);
 };
 
 let previous = performance.now();
 
 function animate(now) {
+
   requestAnimationFrame(animate);
 
-  const delta = Math.min((now-previous)/1000,.05);
+  const delta = Math.min(
+    (now - previous) / 1000,
+    0.05
+  );
+
   previous = now;
 
-  island.rotation.y =
-    (island.rotation.y + delta*.105) % (Math.PI*2);
+  if (!captureMode) {
 
-  renderer.render(scene,camera);
+    island.rotation.y =
+      (island.rotation.y + delta * 0.20) %
+      (Math.PI * 2);
+  }
+
+  renderer.render(scene, camera);
 }
+
+/* ------------------------------
+   RESIZE
+------------------------------ */
+
+addEventListener("resize", () => {
+
+  camera.aspect = innerWidth / innerHeight;
+
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(
+    innerWidth,
+    innerHeight
+  );
+});
+
+/* ------------------------------
+   START
+------------------------------ */
+
+await loadStats();
 
 requestAnimationFrame(animate);
 
-addEventListener("resize", () => {
-  camera.aspect = innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
-});
 </script>
 </body>
 </html>
