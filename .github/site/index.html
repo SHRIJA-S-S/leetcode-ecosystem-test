@@ -1,0 +1,601 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode Ecosystem | Shrija</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #080d14;
+    color: #e8eee9;
+    font-family: Inter, system-ui, sans-serif;
+}
+
+#scene {
+    position: fixed;
+    inset: 0;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.panel {
+    position: fixed;
+    top: 25px;
+    left: 28px;
+    z-index: 2;
+    width: min(340px, calc(100% - 56px));
+    padding: 20px;
+    background: rgba(12, 19, 27, .86);
+    border: 1px solid #263b36;
+    border-radius: 16px;
+    backdrop-filter: blur(14px);
+}
+
+.eyebrow {
+    color: #8ebd91;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+h1 {
+    font-size: 23px;
+    margin: 8px 0 3px;
+}
+
+.subtitle {
+    color: #91a29b;
+    font-size: 12px;
+}
+
+.total {
+    margin: 20px 0;
+    font-size: 34px;
+    font-weight: 700;
+}
+
+.total small {
+    display: block;
+    color: #91a29b;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-top: 1px solid #26352f;
+    font-size: 13px;
+}
+
+.stat span:first-child::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 9px;
+}
+
+.easy::before { background: #83bd75; }
+.medium::before { background: #d8b36d; }
+.hard::before { background: #e78ba9; }
+
+.hint {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    color: #a8b7ad;
+    background: rgba(12, 19, 27, .8);
+    padding: 10px 17px;
+    border: 1px solid #263b36;
+    border-radius: 30px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+#status {
+    color: #e5c27b;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+@media(max-width:600px) {
+    .panel {
+        top: 12px;
+        left: 12px;
+        width: 230px;
+        padding: 14px;
+    }
+
+    h1 { font-size: 18px; }
+    .total { font-size: 27px; }
+    .hint { bottom: 12px; font-size: 10px; }
+}
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+
+<body>
+
+<div id="scene"></div>
+
+<div class="panel">
+    <div class="eyebrow">Personal coding universe</div>
+    <h1>LeetCode Ecosystem</h1>
+    <div class="subtitle">A garden grown through problem solving</div>
+
+    <div class="total">
+        <span id="total">Loading...</span>
+        <small>PROBLEMS SOLVED</small>
+    </div>
+
+    <div class="stat">
+        <span class="easy">Easy</span>
+        <strong id="easy">--</strong>
+    </div>
+
+    <div class="stat">
+        <span class="medium">Medium</span>
+        <strong id="medium">--</strong>
+    </div>
+
+    <div class="stat">
+        <span class="hard">Hard</span>
+        <strong id="hard">--</strong>
+    </div>
+
+    <div id="status">Connecting to ecosystem...</div>
+</div>
+
+<div class="hint">
+    Drag to rotate · Scroll to zoom · Right-click to pan
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from
+    "three/addons/controls/OrbitControls.js";
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#080d14");
+scene.fog = new THREE.Fog("#080d14", 18, 38);
+
+const camera = new THREE.PerspectiveCamera(
+    45,
+    innerWidth / innerHeight,
+    0.1,
+    100
+);
+
+camera.position.set(9, 8, 11);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: "high-performance"
+});
+
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+document.getElementById("scene").appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.minDistance = 7;
+controls.maxDistance = 20;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.35;
+
+scene.add(new THREE.HemisphereLight(0xc7e4ff, 0x26351d, 2));
+
+const sunlight = new THREE.DirectionalLight(0xffe4bd, 3.2);
+sunlight.position.set(-7, 12, 8);
+sunlight.castShadow = true;
+sunlight.shadow.mapSize.set(2048, 2048);
+scene.add(sunlight);
+
+const fill = new THREE.DirectionalLight(0x78a8bd, 1.2);
+fill.position.set(8, 5, -7);
+scene.add(fill);
+
+const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(200, 64),
+    new THREE.MeshBasicMaterial({ color: "#080d14" })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -7;
+scene.add(ground);
+
+const island = new THREE.Group();
+scene.add(island);
+
+const grassMaterial = new THREE.MeshStandardMaterial({
+    color: "#416d3d",
+    roughness: 1
+});
+
+const soilMaterial = new THREE.MeshStandardMaterial({
+    color: "#554333",
+    roughness: 1
+});
+
+const rockMaterial = new THREE.MeshStandardMaterial({
+    color: "#4b4c48",
+    roughness: 1
+});
+
+// Floating rocky foundation.
+const foundation = new THREE.Mesh(
+    new THREE.SphereGeometry(5.1, 64, 40),
+    soilMaterial
+);
+foundation.scale.y = 0.65;
+foundation.position.y = -0.55;
+foundation.castShadow = true;
+foundation.receiveShadow = true;
+island.add(foundation);
+
+// Top grass layer.
+const top = new THREE.Mesh(
+    new THREE.CylinderGeometry(5.05, 4.8, 0.42, 96),
+    grassMaterial
+);
+top.position.y = 0.02;
+top.castShadow = true;
+top.receiveShadow = true;
+island.add(top);
+
+// Layered exposed rock formations.
+for (let i = 0; i < 95; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const y = -0.2 - Math.random() * 2.2;
+    const radius = 4.4 - Math.random() * 0.8;
+
+    const rock = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(
+            0.16 + Math.random() * 0.32,
+            0
+        ),
+        rockMaterial
+    );
+
+    rock.position.set(
+        Math.cos(angle) * radius,
+        y,
+        Math.sin(angle) * radius
+    );
+
+    rock.scale.set(
+        1.2,
+        0.8 + Math.random(),
+        1
+    );
+
+    rock.rotation.set(
+        Math.random(),
+        Math.random(),
+        Math.random()
+    );
+
+    rock.castShadow = true;
+    island.add(rock);
+}
+
+// Winding stone trail.
+const trailPoints = [
+    new THREE.Vector3(-1.5, 0.25, 4.5),
+    new THREE.Vector3(-0.7, 0.25, 2.8),
+    new THREE.Vector3(0.6, 0.25, 1.1),
+    new THREE.Vector3(0.2, 0.25, -0.8),
+    new THREE.Vector3(-0.8, 0.25, -2.5),
+    new THREE.Vector3(-0.4, 0.25, -4.5)
+];
+
+const trailCurve = new THREE.CatmullRomCurve3(trailPoints);
+
+const trail = new THREE.Mesh(
+    new THREE.TubeGeometry(trailCurve, 100, 0.35, 8, false),
+    new THREE.MeshStandardMaterial({
+        color: "#a39170",
+        roughness: 1
+    })
+);
+
+island.add(trail);
+
+const greenMaterials = [
+    "#244d2d", "#326b3c", "#477e48",
+    "#588d50", "#719b5b"
+].map(color => new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.9
+}));
+
+const pinkMaterials = [
+    "#b94e79", "#dc729b", "#ed9fbd",
+    "#f5c0d2"
+].map(color => new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.85
+}));
+
+const trunkMaterial = new THREE.MeshStandardMaterial({
+    color: "#63432a"
+});
+
+const stoneMaterials = [
+    "#77746b", "#918b7d", "#625f57"
+].map(color => new THREE.MeshStandardMaterial({
+    color,
+    roughness: 1
+}));
+
+const rand = (min, max) =>
+    min + Math.random() * (max - min);
+
+function randomPosition() {
+    for (let i = 0; i < 100; i++) {
+        const x = rand(-4.5, 4.5);
+        const z = rand(-4.5, 4.5);
+
+        if (x*x + z*z > 19) continue;
+
+        const pathX = -0.3 + 0.7 * Math.sin(z * 0.8);
+
+        if (Math.abs(x - pathX) < 0.65) continue;
+
+        return { x, z };
+    }
+
+    return { x: rand(-3, 3), z: rand(-3, 3) };
+}
+
+function addFern(x, z) {
+    const plant = new THREE.Group();
+    plant.position.set(x, 0.25, z);
+
+    for (let i = 0; i < 7; i++) {
+        const blade = new THREE.Mesh(
+            new THREE.ConeGeometry(0.09, rand(0.45, 0.85), 5),
+            greenMaterials[i % greenMaterials.length]
+        );
+
+        const angle = i * Math.PI * 2 / 7;
+        blade.position.set(
+            Math.cos(angle) * 0.19,
+            0.25,
+            Math.sin(angle) * 0.19
+        );
+
+        blade.rotation.z = -0.25;
+        blade.rotation.x = Math.cos(angle) * 0.35;
+        blade.rotation.y = -angle;
+
+        plant.add(blade);
+    }
+
+    island.add(plant);
+}
+
+function addShrub(x, z) {
+    const group = new THREE.Group();
+    group.position.set(x, 0.3, z);
+
+    for (let i = 0; i < 9; i++) {
+        const leaf = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(rand(0.22, 0.4), 1),
+            greenMaterials[i % greenMaterials.length]
+        );
+
+        leaf.position.set(
+            rand(-0.35, 0.35),
+            rand(0, 0.4),
+            rand(-0.35, 0.35)
+        );
+
+        leaf.castShadow = true;
+        group.add(leaf);
+    }
+
+    island.add(group);
+}
+
+function addTree(x, z, flowering = false) {
+    const tree = new THREE.Group();
+    tree.position.set(x, 0.25, z);
+
+    const height = flowering ? 1.5 : 1.25;
+
+    const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+            0.07, 0.13, height, 7
+        ),
+        trunkMaterial
+    );
+
+    trunk.position.y = height / 2;
+    trunk.castShadow = true;
+    tree.add(trunk);
+
+    const materials = flowering ? pinkMaterials : greenMaterials;
+
+    const clusterCount = flowering ? 16 : 13;
+
+    for (let i = 0; i < clusterCount; i++) {
+        const leaf = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(
+                flowering ? rand(0.22, 0.4) : rand(0.3, 0.52),
+                1
+            ),
+            materials[i % materials.length]
+        );
+
+        const angle = i * 2.4;
+
+        leaf.position.set(
+            Math.cos(angle) * rand(0.15, 0.6),
+            height + rand(-0.05, 0.85),
+            Math.sin(angle) * rand(0.15, 0.6)
+        );
+
+        leaf.scale.y = rand(0.8, 1.3);
+        leaf.castShadow = true;
+        tree.add(leaf);
+    }
+
+    island.add(tree);
+}
+
+function addRock(x, z) {
+    const rock = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(rand(0.12, 0.28), 0),
+        stoneMaterials[Math.floor(Math.random() * stoneMaterials.length)]
+    );
+
+    rock.position.set(x, 0.25, z);
+    rock.rotation.set(rand(0, 2), rand(0, 2), rand(0, 2));
+    rock.castShadow = true;
+    island.add(rock);
+}
+
+function addGarden(stats) {
+    const total = stats.easy + stats.medium + stats.hard;
+    const cap = 125;
+
+    const amounts = [
+        stats.easy,
+        stats.medium,
+        stats.hard
+    ].map(value => total === 0 ? 0 : value / total * cap);
+
+    const counts = amounts.map(Math.floor);
+    let remaining = cap - counts.reduce((a, b) => a + b, 0);
+
+    const fractions = amounts
+        .map((value, index) => ({
+            index,
+            fraction: value - Math.floor(value)
+        }))
+        .sort((a, b) => b.fraction - a.fraction);
+
+    for (let i = 0; i < remaining; i++) {
+        counts[fractions[i].index]++;
+    }
+
+    // Easy: ferns and ground plants.
+    for (let i = 0; i < counts[0]; i++) {
+        const p = randomPosition();
+        addFern(p.x, p.z);
+    }
+
+    // Medium: shrubs and leafy trees.
+    for (let i = 0; i < counts[1]; i++) {
+        const p = randomPosition();
+
+        if (i % 3 === 0) addTree(p.x, p.z);
+        else addShrub(p.x, p.z);
+    }
+
+    // Hard: flowering trees.
+    for (let i = 0; i < counts[2]; i++) {
+        const p = randomPosition();
+        addTree(p.x, p.z, true);
+    }
+
+    // Natural decorative rocks.
+    for (let i = 0; i < 35; i++) {
+        const p = randomPosition();
+        addRock(p.x, p.z);
+    }
+}
+
+async function loadStats() {
+    try {
+        const response = await fetch("./stats.json", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Statistics file not found.");
+        }
+
+        const stats = await response.json();
+
+        for (const key of ["easy", "medium", "hard", "total"]) {
+            if (!Number.isFinite(stats[key]) || stats[key] < 0) {
+                throw new Error("Invalid statistics data.");
+            }
+        }
+
+        document.getElementById("total").textContent =
+            stats.total.toLocaleString();
+
+        document.getElementById("easy").textContent =
+            stats.easy.toLocaleString();
+
+        document.getElementById("medium").textContent =
+            stats.medium.toLocaleString();
+
+        document.getElementById("hard").textContent =
+            stats.hard.toLocaleString();
+
+        document.getElementById("status").textContent =
+            "Updated: " + new Date(stats.updated_at).toLocaleDateString();
+
+        addGarden(stats);
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "Unable to load LeetCode statistics.";
+        console.error(error);
+    }
+}
+
+loadStats();
+
+function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+}
+
+animate();
+
+window.addEventListener("resize", () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+
+</body>
+</html>
