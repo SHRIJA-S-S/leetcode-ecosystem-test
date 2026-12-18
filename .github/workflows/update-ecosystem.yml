@@ -1,82 +1,75 @@
 
-import json
-import os
-import urllib.request
-from datetime import datetime, timezone
+name: Update LeetCode Garden
 
-USERNAME = os.getenv("LEETCODE_USERNAME", "SHRIJA_S_S")
+on:
+  schedule:
+    - cron: "0 */6 * * *"
 
-QUERY = """
-query userStats($username: String!) {
-    matchedUser(username: $username) {
-        submitStats {
-            acSubmissionNum {
-                difficulty
-                count
-            }
-        }
-    }
-}
-"""
+  workflow_dispatch:
 
-def fetch_stats():
-    payload = json.dumps({
-        "query": QUERY,
-        "variables": {"username": USERNAME}
-    }).encode("utf-8")
+  push:
+    branches:
+      - main
+    paths:
+      - "site/index.html"
+      - "update_stats.py"
+      - "capture_gif.py"
+      - ".github/workflows/update-ecosystem.yml"
 
-    request = urllib.request.Request(
-        "https://leetcode.com/graphql",
-        data=payload,
-        headers={
-            "Content-Type": "application/json",
-            "User-Agent": "Mozilla/5.0"
-        }
-    )
+permissions:
+  contents: write
+  pages: write
+  id-token: write
 
-    with urllib.request.urlopen(request, timeout=30) as response:
-        result = json.loads(response.read().decode("utf-8"))
+concurrency:
+  group: leetcode-garden
+  cancel-in-progress: false
 
-    if result.get("errors"):
-        raise RuntimeError(f"LeetCode API error: {result['errors']}")
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-    user = result.get("data", {}).get("matchedUser")
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    if not user:
-        raise RuntimeError(
-            f"LeetCode username not found: {USERNAME}"
-        )
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-    submissions = user["submitStats"]["acSubmissionNum"]
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright pillow
+          playwright install --with-deps chromium
 
-    counts = {
-        item["difficulty"]: int(item["count"])
-        for item in submissions
-    }
+      - name: Fetch latest LeetCode statistics
+        env:
+          LEETCODE_USERNAME: SHRIJA_S_S
+        run: python update_stats.py
 
-    easy = counts.get("Easy", 0)
-    medium = counts.get("Medium", 0)
-    hard = counts.get("Hard", 0)
+      - name: Generate rotating garden GIF
+        run: python capture_gif.py
 
-    stats = {
-        "username": USERNAME,
-        "easy": easy,
-        "medium": medium,
-        "hard": hard,
-        "total": easy + medium + hard,
-        "updated_at": datetime.now(
-            timezone.utc
-        ).isoformat()
-    }
+      - name: Commit updated garden
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-    os.makedirs("site", exist_ok=True)
+          git add site/stats.json site/preview.gif
 
-    with open("site/stats.json", "w", encoding="utf-8") as file:
-        json.dump(stats, file, indent=4)
+          git diff --cached --quiet || (
+            git commit -m "Update LeetCode garden and statistics"
+            git push
+          )
 
-    print("LeetCode statistics updated:")
-    print(json.dumps(stats, indent=4))
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
 
+      - name: Deploy garden website
+        id: deployment
+        uses: actions/deploy-pages@v4
 
-if __name__ == "__main__":
-    fetch_stats()
