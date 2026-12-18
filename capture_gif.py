@@ -1,124 +1,52 @@
-
-import os
+from pathlib import Path
 import subprocess
 import time
-from pathlib import Path
-
 from PIL import Image
-
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 OUTPUT = SITE / "preview.gif"
+FRAME_COUNT = 72
+FRAME_DURATION_MS = 100
 
-WIDTH = 1000
-HEIGHT = 600
-FRAME_COUNT = 24
-FRAME_WAIT_MS = 250
-
-def create_gif():
-
+def main():
     SITE.mkdir(exist_ok=True)
-
     server = subprocess.Popen(
-        [
-            "python",
-            "-m",
-            "http.server",
-            "8765",
-            "--directory",
-            str(ROOT)
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL
+        ["python", "-m", "http.server", "8765", "--directory", str(ROOT)],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     )
-
     try:
         time.sleep(2)
-
-        with sync_playwright() as playwright:
-
-            browser = playwright.chromium.launch(
-                headless=True,
-                args=["--no-sandbox"]
-            )
-
-            page = browser.new_page(
-                viewport={
-                    "width": WIDTH,
-                    "height": HEIGHT
-                },
-                device_scale_factor=1
-            )
-
-            page.goto(
-                "http://127.0.0.1:8765/site/index.html",
-                wait_until="networkidle",
-                timeout=90000
-            )
-
+        frames = []
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+            page = browser.new_page(viewport={"width": 1100, "height": 680}, device_scale_factor=1)
+            page.goto("http://127.0.0.1:8765/site/index.html", wait_until="networkidle", timeout=90000)
             page.wait_for_function(
-                """
-                () => {
-                    const status =
-                        document.getElementById("status");
-
-                    return status &&
-                    status.textContent.includes(
-                        "SUCCESSFULLY GENERATED"
-                    );
-                }
-                """,
+                "() => document.querySelector('#status')?.textContent.includes('SUCCESSFULLY GENERATED')",
                 timeout=60000
             )
-
-            page.wait_for_timeout(2000)
-
-            frames = []
-
-            for number in range(FRAME_COUNT):
-
-                frame_path = (
-                    ROOT / f"garden-frame-{number:02d}.png"
-                )
-
-                page.screenshot(
-                    path=str(frame_path),
-                    animations="disabled"
-                )
-
-                frame = Image.open(frame_path).convert("RGB")
-                frame = frame.resize((800, 480))
-                frame = frame.quantize(colors=128)
-
-                frames.append(frame)
-
-                frame_path.unlink()
-
-                page.wait_for_timeout(FRAME_WAIT_MS)
-
+            page.wait_for_function("() => typeof window.setGardenRotation === 'function'")
+            page.wait_for_timeout(700)
+            for i in range(FRAME_COUNT):
+                angle = (2 * 3.141592653589793 * i) / FRAME_COUNT
+                page.evaluate("(a) => window.setGardenRotation(a)", angle)
+                page.wait_for_timeout(35)
+                raw = page.screenshot(animations="disabled")
+                from io import BytesIO
+                frame = Image.open(BytesIO(raw)).convert("RGB").resize((880, 544))
+                frames.append(frame.quantize(colors=192))
             browser.close()
-
-        if not frames:
-            raise RuntimeError("No garden frames were captured.")
-
+        # Use identical first/last angular spacing so the loop closes smoothly.
         frames[0].save(
-            OUTPUT,
-            save_all=True,
-            append_images=frames[1:],
-            duration=180,
-            loop=0,
-            optimize=True,
-            disposal=2
+            OUTPUT, save_all=True, append_images=frames[1:],
+            duration=FRAME_DURATION_MS, loop=0, optimize=True, disposal=2
         )
-
-        print(f"Animated garden created: {OUTPUT}")
-
+        print(f"Created full 360-degree rotating preview: {OUTPUT}")
     finally:
         server.terminate()
         server.wait(timeout=10)
 
-
 if __name__ == "__main__":
-    create_gif()
+    main()
