@@ -489,7 +489,7 @@ function addRock(x, z) {
 
 function addGarden(stats) {
     const total = stats.easy + stats.medium + stats.hard;
-    const cap = 125;
+    const cap = Math.min(125, total);
 
     const amounts = [
         stats.easy,
