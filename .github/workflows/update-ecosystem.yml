@@ -12,7 +12,7 @@ on:
       - main
     paths:
       - "site/index.html"
-      - "update_stats.py"
+      - "generate_ecosystem.py"
       - "capture_gif.py"
       - ".github/workflows/update-ecosystem.yml"
 
@@ -29,30 +29,36 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install playwright pillow
-          playwright install --with-deps chromium
+          python -m pip install pillow playwright
+          python -m playwright install --with-deps chromium
 
-      - name: Fetch latest LeetCode statistics
+      - name: Fetch actual LeetCode statistics
         env:
           LEETCODE_USERNAME: SHRIJA_S_S
-        run: python update_stats.py
+        run: |
+          python generate_ecosystem.py
 
       - name: Generate rotating garden GIF
-        run: python capture_gif.py
+        run: |
+          python capture_gif.py
 
-      - name: Commit updated garden
+      - name: Commit updated statistics and GIF
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -60,16 +66,18 @@ jobs:
           git add site/stats.json site/preview.gif
 
           git diff --cached --quiet || (
-            git commit -m "Update LeetCode garden and statistics"
+            git commit -m "Update LeetCode garden"
             git push
           )
 
-      - name: Upload GitHub Pages artifact
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
-      - name: Deploy garden website
+      - name: Deploy garden
         id: deployment
         uses: actions/deploy-pages@v4
-
