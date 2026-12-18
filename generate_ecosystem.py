@@ -1,12 +1,20 @@
-import urllib.request
+
 import json
-import random
+import math
 import os
+import random
+import urllib.request
+import xml.sax.saxutils as xml
 
 USERNAME = os.getenv("LEETCODE_USERNAME", "SHRIJA_S_S")
+OUTPUT = "leetcode-ecosystem.svg"
+
+WIDTH, HEIGHT = 1000, 620
+CENTER_X, CENTER_Y = 500, 310
+MAX_PLANTS = 240
+
 
 def fetch_leetcode_stats(username):
-    url = "https://leetcode.com/graphql"
     query = """
     query getUserProfile($username: String!) {
       matchedUser(username: $username) {
@@ -19,221 +27,257 @@ def fetch_leetcode_stats(username):
       }
     }
     """
-    payload = json.dumps({"query": query, "variables": {"username": username}}).encode("utf-8")
-    req = urllib.request.Request(
-        url,
+
+    payload = json.dumps({
+        "query": query,
+        "variables": {"username": username}
+    }).encode("utf-8")
+
+    request = urllib.request.Request(
+        "https://leetcode.com/graphql",
         data=payload,
         headers={
             "Content-Type": "application/json",
             "User-Agent": "Mozilla/5.0"
         }
     )
-    try:
-        with urllib.request.urlopen(req, timeout=10) as res:
-            data = json.loads(res.read().decode("utf-8"))
-            stats = data["data"]["matchedUser"]["submitStats"]["acSubmissionNum"]
-            counts = {item["difficulty"]: item["count"] for item in stats}
-            return counts.get("Easy", 79), counts.get("Medium", 18), counts.get("Hard", 4)
-    except Exception as e:
-        print(f"Fetch failed ({e}), using fallback stats.")
-        return 79, 18, 4
 
-def draw_fern(px, py, rng):
-    """Draws a realistic layered fern / grass tuft."""
-    scale = rng.uniform(0.85, 1.25)
-    parts = [
-        f'<ellipse cx="{px:.1f}" cy="{py+1.5:.1f}" rx="{6*scale:.1f}" ry="{2.8*scale:.1f}" fill="#12210e" opacity="0.48"/>'
-    ]
-    # Back darker fronds
-    fronds = [
-        (-9, -6, -5, -11, "#2f6b28"),
-        (9, -6, 5, -11, "#2a6124"),
-        (-12, -2, -6, -7, "#3b7d31"),
-        (12, -2, 6, -7, "#35732c"),
-    ]
-    for dx1, dy1, dx2, dy2, color in fronds:
-        parts.append(
-            f'<path d="M{px:.1f},{py:.1f} Q{px+dx2*scale:.1f},{py+dy2*scale:.1f} {px+dx1*scale:.1f},{py+dy1*scale:.1f} '
-            f'Q{px+dx2*0.4*scale:.1f},{py+dy1*0.4*scale:.1f} {px:.1f},{py:.1f}" fill="{color}"/>'
-        )
-    # Front brighter sunlit fronds
-    front = [
-        (-6, -12, -2, -14, "#58a846"),
-        (6, -11, 2, -13, "#64b851"),
-        (0.5, -14, -1, -9, "#82d16b"),
-    ]
-    for dx1, dy1, dx2, dy2, color in front:
-        parts.append(
-            f'<path d="M{px:.1f},{py:.1f} Q{px+dx2*scale:.1f},{py+dy2*scale:.1f} {px+dx1*scale:.1f},{py+dy1*scale:.1f} '
-            f'Q{px+dx1*0.35*scale:.1f},{py-3*scale:.1f} {px:.1f},{py:.1f}" fill="{color}"/>'
-        )
-    return "\n".join(parts)
+    with urllib.request.urlopen(request, timeout=20) as response:
+        data = json.loads(response.read().decode("utf-8"))
 
-def draw_oak_tree(px, py, rng):
-    """Draws a realistic multi-layered leafy tree with tapered trunk and foliage clusters."""
-    s = rng.uniform(0.9, 1.15)
-    parts = [
-        # Ground shadow
-        f'<ellipse cx="{px+2*s:.1f}" cy="{py+2*s:.1f}" rx="{13*s:.1f}" ry="{6*s:.1f}" fill="#111f0e" opacity="0.52"/>',
-        # Tapered trunk with slight roots
-        f'<path d="M{px-3.2*s:.1f},{py+1*s:.1f} Q{px-1.8*s:.1f},{py-8*s:.1f} {px-1.6*s:.1f},{py-18*s:.1f} '
-        f'L{px+1.6*s:.1f},{py-18*s:.1f} Q{px+1.8*s:.1f},{py-8*s:.1f} {px+3.2*s:.1f},{py+1*s:.1f} Z" fill="url(#bark)"/>',
-        # Deep shadow under-canopy
-        f'<circle cx="{px-6*s:.1f}" cy="{py-17*s:.1f}" r="{7.5*s:.1f}" fill="#1f4719"/>',
-        f'<circle cx="{px+6*s:.1f}" cy="{py-16.5*s:.1f}" r="{7.2*s:.1f}" fill="#1a3d15"/>',
-        f'<circle cx="{px:.1f}" cy="{py-18*s:.1f}" r="{8.5*s:.1f}" fill="#234f1c"/>',
-        # Mid-tone foliage clusters
-        f'<circle cx="{px-7.5*s:.1f}" cy="{py-20.5*s:.1f}" r="{6.2*s:.1f}" fill="#35702a"/>',
-        f'<circle cx="{px+7*s:.1f}" cy="{py-20*s:.1f}" r="{6*s:.1f}" fill="#2f6625"/>',
-        f'<circle cx="{px-2.5*s:.1f}" cy="{py-25*s:.1f}" r="{7.5*s:.1f}" fill="#3c7d2f"/>',
-        f'<circle cx="{px+3.5*s:.1f}" cy="{py-24*s:.1f}" r="{6.8*s:.1f}" fill="#346e29"/>',
-        f'<circle cx="{px:.1f}" cy="{py-28*s:.1f}" r="{7*s:.1f}" fill="#448c35"/>',
-        # Sunlit top-left highlights
-        f'<circle cx="{px-4.5*s:.1f}" cy="{py-25.5*s:.1f}" r="{3.8*s:.1f}" fill="#6ab552" opacity="0.85"/>',
-        f'<circle cx="{px-1.5*s:.1f}" cy="{py-30*s:.1f}" r="{4.2*s:.1f}" fill="#7ec963" opacity="0.85"/>',
-        f'<circle cx="{px+2*s:.1f}" cy="{py-26*s:.1f}" r="{3.2*s:.1f}" fill="#65ad4e" opacity="0.75"/>',
-    ]
-    return "\n".join(parts)
+    user = data.get("data", {}).get("matchedUser")
 
-def draw_sakura_tree(px, py, rng):
-    """Draws a detailed cherry blossom tree with branches, layered blossoms, and fallen petals."""
-    s = rng.uniform(0.95, 1.15)
-    parts = [
-        # Ground shadow
-        f'<ellipse cx="{px+2*s:.1f}" cy="{py+3*s:.1f}" rx="{17*s:.1f}" ry="{7.5*s:.1f}" fill="#121e0f" opacity="0.55"/>',
-    ]
-    # Fallen petals on grass
-    for _ in range(5):
-        pdx = rng.uniform(-14, 14) * s
-        pdy = rng.uniform(-2, 6) * s
-        parts.append(f'<ellipse cx="{px+pdx:.1f}" cy="{py+pdy:.1f}" rx="1.6" ry="0.9" fill="#ffb7d0" opacity="0.85"/>')
+    if not user:
+        raise RuntimeError("LeetCode user not found or API unavailable.")
 
-    # Gnarled trunk + small branching limbs
-    parts.extend([
-        f'<path d="M{px-4*s:.1f},{py+1.5*s:.1f} Q{px-1.5*s:.1f},{py-9*s:.1f} {px-2.2*s:.1f},{py-21*s:.1f} '
-        f'L{px+1.8*s:.1f},{py-21*s:.1f} Q{px+2*s:.1f},{py-10*s:.1f} {px+4.2*s:.1f},{py+1.5*s:.1f} Z" fill="url(#sakuraBark)"/>',
-        f'<path d="M{px-1.5*s:.1f},{py-15*s:.1f} L{px-9*s:.1f},{py-23*s:.1f} L{px-7.5*s:.1f},{py-24*s:.1f} L{px-0.5*s:.1f},{py-17*s:.1f} Z" fill="#3a231c"/>',
-        f'<path d="M{px+1.5*s:.1f},{py-16*s:.1f} L{px+9.5*s:.1f},{py-22*s:.1f} L{px+8.2*s:.1f},{py-23.5*s:.1f} L{px+0.5*s:.1f},{py-18*s:.1f} Z" fill="#3a231c"/>',
-        # Canopy with subtle glow
-        '<g filter="url(#softGlow)">',
-        # Under-shadow blossoms
-        f'<circle cx="{px-9.5*s:.1f}" cy="{py-22*s:.1f}" r="{8.5*s:.1f}" fill="#b33963"/>',
-        f'<circle cx="{px+9*s:.1f}" cy="{py-21.5*s:.1f}" r="{8*s:.1f}" fill="#a8325b"/>',
-        f'<circle cx="{px:.1f}" cy="{py-24*s:.1f}" r="{9.5*s:.1f}" fill="#bd3f6b"/>',
-        # Mid-tone blossom clusters
-        f'<circle cx="{px-10.5*s:.1f}" cy="{py-26*s:.1f}" r="{7.5*s:.1f}" fill="#eb6c99"/>',
-        f'<circle cx="{px+9.5*s:.1f}" cy="{py-25*s:.1f}" r="{7.2*s:.1f}" fill="#e05c8b"/>',
-        f'<circle cx="{px-3*s:.1f}" cy="{py-31*s:.1f}" r="{9*s:.1f}" fill="#f27ba5"/>',
-        f'<circle cx="{px+4.5*s:.1f}" cy="{py-29.5*s:.1f}" r="{8.2*s:.1f}" fill="#e86896"/>',
-        f'<circle cx="{px:.1f}" cy="{py-34*s:.1f}" r="{8.5*s:.1f}" fill="#f589b0"/>',
-        # Pale pink sunlit blossom highlights
-        f'<circle cx="{px-6.5*s:.1f}" cy="{py-30*s:.1f}" r="{5*s:.1f}" fill="#ffc2d8" opacity="0.9"/>',
-        f'<circle cx="{px-1.5*s:.1f}" cy="{py-35.5*s:.1f}" r="{5.5*s:.1f}" fill="#ffd4e4" opacity="0.9"/>',
-        f'<circle cx="{px+4*s:.1f}" cy="{py-32*s:.1f}" r="{4.2*s:.1f}" fill="#ffc2d8" opacity="0.8"/>',
-        '</g>',
-    ])
-    return "\n".join(parts)
+    stats = user["submitStats"]["acSubmissionNum"]
+    counts = {item["difficulty"]: int(item["count"]) for item in stats}
+
+    return (
+        counts.get("Easy", 0),
+        counts.get("Medium", 0),
+        counts.get("Hard", 0)
+    )
+
+
+def add(svg, element):
+    svg.append(element)
+
+
+def draw_fern(svg, x, y, scale, rng):
+    add(svg, f'<g transform="translate({x:.1f} {y:.1f}) scale({scale:.2f})">')
+    add(svg, '<path d="M0 0 Q-2 -12 0 -25" fill="none" stroke="#a0c77a" stroke-width="1.5"/>')
+
+    for i in range(1, 5):
+        yy = -i * 5
+        for side in [-1, 1]:
+            add(svg, f'<path d="M0 {yy} Q{side*8} {yy-8} {side*12} {yy-5} Q{side*6} {yy-1} 0 {yy}" fill="{rng.choice(["#477e48", "#669b55", "#83ae69"])}"/>')
+
+    add(svg, '</g>')
+
+
+def draw_shrub(svg, x, y, scale, rng):
+    add(svg, f'<g transform="translate({x:.1f} {y:.1f}) scale({scale:.2f})">')
+    add(svg, '<ellipse cx="0" cy="3" rx="17" ry="6" fill="#101c16" opacity=".5"/>')
+
+    for _ in range(8):
+        dx = rng.uniform(-13, 13)
+        dy = rng.uniform(-10, 5)
+        radius = rng.uniform(5, 10)
+        color = rng.choice(["#315f39", "#477c43", "#578d4e", "#709e59"])
+        add(svg, f'<ellipse cx="{dx:.1f}" cy="{dy:.1f}" rx="{radius:.1f}" ry="{radius*.7:.1f}" fill="{color}"/>')
+
+    add(svg, '</g>')
+
+
+def draw_tree(svg, x, y, scale, rng, flowering=False):
+    add(svg, f'<g transform="translate({x:.1f} {y:.1f}) scale({scale:.2f})">')
+
+    add(svg, '<ellipse cx="0" cy="5" rx="25" ry="9" fill="#101c16" opacity=".6"/>')
+    add(svg, '<path d="M-3 5 L-2 -24 L3 -24 L5 5 Z" fill="#62452b"/>')
+    add(svg, '<path d="M0 -15 L-13 -30 M1 -18 L14 -34" stroke="#62452b" stroke-width="3" fill="none"/>')
+
+    colors = (
+        ["#b85d80", "#d783a0", "#edabc0", "#f0c0cc"]
+        if flowering else
+        ["#285638", "#356d43", "#47804b", "#659456"]
+    )
+
+    for _ in range(13):
+        dx = rng.uniform(-22, 22)
+        dy = rng.uniform(-48, -17)
+        rx = rng.uniform(5, 12)
+        ry = rng.uniform(5, 11)
+        color = rng.choice(colors)
+
+        add(svg, f'<ellipse cx="{dx:.1f}" cy="{dy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" transform="rotate({rng.randint(-40,40)} {dx:.1f} {dy:.1f})" fill="{color}"/>')
+
+    if flowering:
+        for _ in range(12):
+            dx = rng.uniform(-22, 22)
+            dy = rng.uniform(-45, -17)
+            add(svg, f'<circle cx="{dx:.1f}" cy="{dy:.1f}" r="2" fill="#ffe1b5"/>')
+
+    add(svg, '</g>')
+
+
+def generate_positions(easy, medium, hard):
+    rng = random.Random(42)
+
+    kinds = (
+        ["easy"] * easy +
+        ["medium"] * medium +
+        ["hard"] * hard
+    )
+
+    rng.shuffle(kinds)
+
+    # Keep the visual readable even for very large accounts.
+    if len(kinds) > MAX_PLANTS:
+        sampled = []
+        for kind in ("easy", "medium", "hard"):
+            count = {"easy": easy, "medium": medium, "hard": hard}[kind]
+            amount = round(MAX_PLANTS * count / len(kinds))
+            sampled.extend([kind] * amount)
+
+        while len(sampled) > MAX_PLANTS:
+            sampled.pop()
+
+        while len(sampled) < MAX_PLANTS:
+            sampled.append("easy")
+
+        kinds = sampled
+
+    positions = []
+
+    for _ in range(len(kinds)):
+        for attempt in range(100):
+            x = rng.uniform(210, 790)
+            y = rng.uniform(100, 510)
+
+            # Organic garden boundary.
+            nx = (x - CENTER_X) / 315
+            ny = (y - CENTER_Y) / 220
+
+            if nx * nx + ny * ny > rng.uniform(0.78, 1.0):
+                continue
+
+            # Leave the winding paths clear.
+            path_x = 500 + 75 * math.sin((y - 100) / 85)
+
+            if abs(x - path_x) < 27:
+                continue
+
+            if any(math.hypot(x-px, y-py) < 17 for py, px, _ in positions):
+                continue
+
+            positions.append((y, x, kinds[len(positions)]))
+            break
+
+    return sorted(positions)
+
 
 def generate_svg(easy, medium, hard):
     rng = random.Random(42)
-    w, h = 800, 420
-    cx, cy = 400, 200
+    svg = []
 
-    points = []
-    for _ in range(easy + medium + hard):
-        u = rng.uniform(-0.84, 0.84)
-        v = rng.uniform(-0.84, 0.84)
-        iso_x = cx + (u - v) * 115
-        iso_y = cy + (u + v) * 57.5
-        points.append((iso_y, iso_x))
+    add(svg, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="100%">')
 
-    points.sort()  # Back-to-front painter's algorithm
-    types = ["easy"] * easy + ["medium"] * medium + ["hard"] * hard
-    rng.shuffle(types)
-
-    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="100%" height="100%">']
-    svg.append('''
+    add(svg, """
     <defs>
-      <radialGradient id="bg" cx="50%" cy="45%" r="65%">
-        <stop offset="0%" stop-color="#1b2332"/>
-        <stop offset="100%" stop-color="#0d1117"/>
+      <radialGradient id="background">
+        <stop offset="0%" stop-color="#18251f"/>
+        <stop offset="100%" stop-color="#090e12"/>
       </radialGradient>
-      <linearGradient id="topGrass" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#4e7a44"/>
-        <stop offset="55%" stop-color="#3b6332"/>
-        <stop offset="100%" stop-color="#284722"/>
+
+      <linearGradient id="ground" x2="0" y2="1">
+        <stop stop-color="#365b3c"/>
+        <stop offset="100%" stop-color="#1b3425"/>
       </linearGradient>
-      <linearGradient id="leftRock" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#5c5346"/>
-        <stop offset="100%" stop-color="#26211b"/>
+
+      <linearGradient id="path" x2="0" y2="1">
+        <stop stop-color="#a18b6d"/>
+        <stop offset="100%" stop-color="#655a46"/>
       </linearGradient>
-      <linearGradient id="rightRock" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#3f382f"/>
-        <stop offset="100%" stop-color="#171410"/>
-      </linearGradient>
-      <linearGradient id="bark" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#6b4a2b"/>
-        <stop offset="55%" stop-color="#4a311a"/>
-        <stop offset="100%" stop-color="#2e1e0f"/>
-      </linearGradient>
-      <linearGradient id="sakuraBark" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#5c3a30"/>
-        <stop offset="55%" stop-color="#3d241d"/>
-        <stop offset="100%" stop-color="#241410"/>
-      </linearGradient>
-      <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
-        <feGaussianBlur stdDeviation="2" result="blur"/>
-        <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-      </filter>
     </defs>
-    ''')
+    """)
 
-    # Background & Stars
-    svg.append(f'<rect width="{w}" height="{h}" rx="16" fill="url(#bg)"/>')
-    for _ in range(45):
-        sx, sy, sr = rng.randint(20, w - 20), rng.randint(20, h - 20), rng.uniform(0.6, 1.8)
-        svg.append(f'<circle cx="{sx}" cy="{sy}" r="{sr:.1f}" fill="#ffffff" opacity="{rng.uniform(0.2, 0.8):.2f}"/>')
+    add(svg, f'<rect width="{WIDTH}" height="{HEIGHT}" rx="18" fill="url(#background)"/>')
 
-    # 3D Isometric Floating Island Base
-    top_pts = f"{cx},{cy-115} {cx+230},{cy} {cx},{cy+115} {cx-230},{cy}"
-    left_pts = f"{cx-230},{cy} {cx},{cy+115} {cx},{cy+165} {cx-185},{cy+55}"
-    right_pts = f"{cx+230},{cy} {cx},{cy+115} {cx},{cy+165} {cx+185},{cy+55}"
+    # Natural garden boundary.
+    add(svg, '<path d="M500 83 C650 85 786 157 826 276 C872 410 752 527 608 546 C452 575 245 527 176 405 C105 280 228 121 365 91 Q435 76 500 83Z" fill="url(#ground)" stroke="#577653" stroke-width="2"/>')
 
-    svg.append(f'<polygon points="{left_pts}" fill="url(#leftRock)"/>')
-    svg.append(f'<polygon points="{right_pts}" fill="url(#rightRock)"/>')
-    svg.append(f'<polygon points="{top_pts}" fill="url(#topGrass)" stroke="#6fa360" stroke-width="1.4"/>')
+    # Subtle terrain details.
+    for _ in range(170):
+        x = rng.uniform(190, 810)
+        y = rng.uniform(100, 535)
+        if ((x-500)/320)**2 + ((y-310)/230)**2 < 0.92:
+            radius = rng.uniform(0.7, 2.2)
+            color = rng.choice(["#759263", "#91a56d", "#1a3022"])
+            add(svg, f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{radius:.1f}" fill="{color}" opacity=".38"/>')
 
-    # Subtle soil/grass texture patches on island surface
-    for _ in range(18):
-        u = rng.uniform(-0.8, 0.8)
-        v = rng.uniform(-0.8, 0.8)
-        tx = cx + (u - v) * 115
-        ty = cy + (u + v) * 57.5
-        svg.append(f'<ellipse cx="{tx:.1f}" cy="{ty:.1f}" rx="{rng.uniform(8,18):.1f}" ry="{rng.uniform(3,7):.1f}" fill="#24421d" opacity="0.28"/>')
+    # Winding gravel path.
+    add(svg, '<path d="M500 550 C465 475 550 415 507 344 C470 278 536 220 493 85" stroke="#17261c" stroke-width="52" fill="none" stroke-linecap="round" opacity=".8"/>')
+    add(svg, '<path d="M500 550 C465 475 550 415 507 344 C470 278 536 220 493 85" stroke="url(#path)" stroke-width="43" fill="none" stroke-linecap="round"/>')
 
-    # Render Plants back-to-front
-    for (py, px), ptype in zip(points, types):
-        if ptype == "easy":
-            svg.append(draw_fern(px, py, rng))
-        elif ptype == "medium":
-            svg.append(draw_oak_tree(px, py, rng))
-        elif ptype == "hard":
-            svg.append(draw_sakura_tree(px, py, rng))
+    # Small stones beside the trail.
+    for _ in range(65):
+        y = rng.uniform(110, 525)
+        x = 500 + 45 * math.sin((y - 85) / 70) + rng.choice([-1, 1]) * rng.uniform(25, 48)
+        add(svg, f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rng.uniform(2,5):.1f}" ry="{rng.uniform(1.5,3):.1f}" fill="{rng.choice(["#a79b84", "#746e60", "#c0ae8b"])}" opacity=".8"/>')
 
-    svg.append(f'<polygon points="{top_pts}" fill="none" stroke="#a8e6cf" stroke-width="1.2" opacity="0.4"/>')
+    # Render plants in depth order.
+    for y, x, kind in generate_positions(easy, medium, hard):
+        if kind == "easy":
+            draw_fern(svg, x, y, rng.uniform(.65, 1.1), rng)
 
-    # Legend Footer
+        elif kind == "medium":
+            if rng.random() < .55:
+                draw_shrub(svg, x, y, rng.uniform(.8, 1.2), rng)
+            else:
+                draw_tree(svg, x, y, rng.uniform(.7, .95), rng)
+
+        else:
+            draw_tree(svg, x, y, rng.uniform(1.0, 1.35), rng, True)
+
+    # Extra natural ground cover.
+    for _ in range(90):
+        x = rng.uniform(185, 815)
+        y = rng.uniform(100, 530)
+
+        if ((x-500)/320)**2 + ((y-310)/230)**2 < .95:
+            add(svg, f'<path d="M{x:.1f} {y:.1f} q-5 -9 -8 -4 q3 7 8 4 q5 -10 9 -5 q-3 8 -9 5" fill="{rng.choice(["#719c54", "#8ba96b", "#4f8248"])}" opacity=".8"/>')
+
+    # Statistics panel.
     total = easy + medium + hard
-    svg.append(
-        f'<text x="400" y="395" text-anchor="middle" fill="#8b949e" '
-        f'font-family="Segoe UI, Ubuntu, sans-serif" font-size="13" letter-spacing="0.5">'
-        f'🌿 Easy: {easy}   🌳 Medium: {medium}   🌸 Hard: {hard}   Total Solved: {total}'
-        f'</text></svg>'
-    )
 
-    with open("leetcode-ecosystem.svg", "w", encoding="utf-8") as f:
-        f.write("\n".join(svg))
+    add(svg, '<rect x="285" y="15" width="430" height="62" rx="13" fill="#101a19" stroke="#49664c" stroke-width="1.2"/>')
+
+    add(svg, '<text x="500" y="40" text-anchor="middle" fill="#e4eee0" font-family="Segoe UI, sans-serif" font-size="13" letter-spacing="2">MY LEETCODE GARDEN</text>')
+
+    add(svg, f'<text x="500" y="62" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="16" font-weight="bold">{total:,} PROBLEMS SOLVED</text>')
+
+    # Difficulty legend.
+    add(svg, '<rect x="185" y="568" width="630" height="38" rx="10" fill="#101a19" stroke="#344c3c"/>')
+
+    legend = [
+        (easy, "#83bd75", 280, "EASY"),
+        (medium, "#c0a66c", 490, "MEDIUM"),
+        (hard, "#dc87a5", 690, "HARD")
+    ]
+
+    for count, color, x, label in legend:
+        add(svg, f'<circle cx="{x-58}" cy="587" r="5" fill="{color}"/>')
+        add(svg, f'<text x="{x-45}" y="592" fill="#cbd5ca" font-family="Segoe UI, sans-serif" font-size="12">{label}: {count:,}</text>')
+
+    add(svg, '</svg>')
+
+    with open(OUTPUT, "w", encoding="utf-8") as file:
+        file.write("\n".join(svg))
+
+    print(f"Garden generated: Easy={easy}, Medium={medium}, Hard={hard}, Total={total}")
+
 
 if __name__ == "__main__":
-    e, m, h = fetch_leetcode_stats(USERNAME)
-    generate_svg(e, m, h)
+    easy, medium, hard = fetch_leetcode_stats(USERNAME)
+    generate_svg(easy, medium, hard)
